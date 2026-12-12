@@ -40,6 +40,8 @@ mindmap
 | Token numbers | An estimate (ASCII characters / 4, others / 1.5) | Real counts differ by model |
 | Size | Upload limit 50 MB by default (`MAX_UPLOAD_MB`) | Larger files are refused with code 413 |
 | Text in pictures | OCR on pictures is slower, limited to 60 pictures per document, skips pictures under 90 px and low-confidence results | Photos, charts and icons give no text; slide text may contain OCR errors |
+| OCR letter pairs | Capital "I" and lowercase "l" look alike in many sans-serif fonts, so "AI" can be read as "Al" | Seen on a generated slide title |
+| Slide headings | A title only slightly larger than its bullets can be read as a bullet | Headings are chosen by relative text height |
 | Model chip | Only checks that the model server answers and lists the model; does not run a test summary | A running server with a broken model still shows Active |
 | Dim mode | Streamlit's own widgets take colours from the theme file, so a few areas may stay light | Cosmetic only; not checked in a real browser |
 | Desktop window | Written and tested only against a stand-in for Tkinter; never opened in a real window by the build process | Layout, colours and sizes are unchecked; first real run may show small problems |

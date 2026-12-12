@@ -4,8 +4,9 @@
 
 > Local tool that converts PDF, Office, image and data files into compact Markdown for AI chats, and reads text from slides saved as pictures (English and Bengali OCR).
 
-**Headline Result:** estimated tokens for a generated 40-record JSON file fall from 1,416 (minified) to 716 (-49%). Samples are generated, so real documents will differ.
-**Primary Category:** AI Engineering | **Status:** In Progress
+- **Headline result:** estimated tokens for a generated 40-record JSON file fall from 1,416 (minified) to 716 (-49%). Samples are generated, so real documents will differ.
+- **Category:** AI Engineering
+- **Status:** In Progress
 
 <p align="center">
   <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-blue">
@@ -15,7 +16,7 @@
 
 ## Project Preview & Demo
 
-The picture above is real tool output: a generated slide picture on the left, the Markdown returned by `src/slides.py` on the right. No hosted demo exists yet; the app runs locally (see [Usage](#usage)).
+The picture above is real tool output: a generated slide picture on the left, the Markdown returned by `src/slides.py` on the right (`scripts/make_preview.py` rebuilds it). No hosted demo exists yet; the app runs locally (see [Usage](#usage)).
 
 <p align="center">
   <img src="docs/assets/ui_home_light.png" alt="Home page, soft light theme" width="49%">
@@ -52,9 +53,9 @@ AI chats limit and count tokens. Documents waste them on repeated page headers, 
 
 ## Technical Architecture
 
-<p align="center"><img src="docs/assets/01_architecture.png" alt="Architecture diagram" width="85%"></p>
+<p align="center"><img src="docs/assets/architecture_simple.png" alt="Files go to a converter, then Markdown, analysis and the four interfaces" width="100%"></p>
 
-A converter chosen by file type returns a shared `ConvertedDocument`. `src/analyze/` classifies and summarises it. `src/service.py` serves the web app, CLI and API identically, and `src/slides.py` feeds the desktop window. More: [docs/04](docs/04_system_architecture.md).
+A converter chosen by file type returns a shared `ConvertedDocument`. `src/analyze/` classifies and summarises it. `src/service.py` serves the web app, CLI and API identically, and `src/slides.py` feeds the desktop window. Detailed diagram: [docs/assets/01_architecture.png](docs/assets/01_architecture.png) and [docs/04](docs/04_system_architecture.md).
 
 ## Tech Stack
 
@@ -124,6 +125,8 @@ No random components, so no seed. Tests take about 10 to 15 seconds on the build
 | Input | What goes wrong | Why |
 | ----- | --------------- | --- |
 | Scanned page with small print | Names and numbers can be misread | OCR confidence drops; doubtful words are reported |
+| Sans-serif capital "I" (as in "AI") | Can be read as a lowercase "l" ("Al") | The two letters look the same in many fonts |
+| Slide title only slightly larger than its bullets | Title can come out as a bullet, not a heading | Headings are chosen by relative text height |
 | PDF table without ruling lines | Columns run together as plain text | No lines to detect cell borders |
 | PDF equation | Saved as an image, not LaTeX | Equations are detected by fonts and symbols only |
 | Word header, footnote, text box | Not included (a warning is shown) | Extra XML parts are not read yet |
