@@ -21,5 +21,6 @@ Each update script (`apply_update_vNN.sh`) contains **everything** from the orig
 | v15 | Short recruiter-style root README (template order, preview picture in the root folder); portfolio case study in PORTFOLIO.md and docs/16; `scripts/make_preview.py` |
 | v16 | Page scales with the screen (16px at 1280px wide, up to 20px and a 74rem column on large screens); top bar no longer hidden under Streamlit's header; hero Markdown shows one line per bullet |
 | v17 | Streamlit's own header, top line and `»` icon hidden; less space above the top bar and below it |
+| v18 | Bengali test draws English and bullets with an English font and Bengali words with a Bengali font (it failed on machines whose Bengali font has no Latin letters) |
 
 Versions v1 to v6 were delivered as separate files earlier; this list was written afterwards from the project history.

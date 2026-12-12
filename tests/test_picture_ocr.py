@@ -301,19 +301,43 @@ class SlideReadingTests(unittest.TestCase):
     def test_bengali_and_english_together(self):
         from PIL import Image, ImageDraw, ImageFont
         from src.slides import read_slides
-        font = None
-        for path in ("/usr/share/fonts/truetype/freefont/FreeSans.ttf", "/usr/share/fonts/truetype/noto/NotoSansBengali-Regular.ttf"):
+        import subprocess
+
+        def has_glyph(font, ch):
             try:
-                font = ImageFont.truetype(path, 56)
-                break
-            except OSError:
-                continue
-        if font is None:
-            self.skipTest("no Bengali font")
+                return font.getmask(ch).getbbox() != font.getmask("\U0010FFFF").getbbox()
+            except Exception:
+                return False
+
+        def candidates(lang):
+            found = []
+            try:
+                out = subprocess.run(["fc-list", f":lang={lang}", "file"], capture_output=True, text=True, timeout=20).stdout
+                found = [ln.split(":")[0].strip() for ln in out.splitlines() if ln.strip()]
+            except Exception:
+                pass
+            return found
+
+        def pick(paths, sample):
+            for path in paths:
+                try:
+                    f = ImageFont.truetype(path, 56)
+                except OSError:
+                    continue
+                if all(has_glyph(f, ch) for ch in sample):
+                    return f
+            return None
+
+        latin = pick(["/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/usr/share/fonts/truetype/freefont/FreeSans.ttf",
+                      "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"] + candidates("en"), "\u2022Agile")
+        bengali = pick(["/usr/share/fonts/truetype/freefont/FreeSans.ttf"] + candidates("bn"), "\u09ac\u09be\u0982\u09b2\u09be")
+        if latin is None or bengali is None:
+            self.skipTest("needs one font with English letters and one with Bengali letters")
         img = Image.new("RGB", (1400, 420), "white")
         d = ImageDraw.Draw(img)
-        for t, y in [("• বাংলা ভাষা আমাদের গর্ব", 40), ("• Agile Development", 170), ("• আমি বাংলায় গান গাই", 300)]:
-            d.text((60, y), t, fill="black", font=font)
+        for t, y, f in [("বাংলা ভাষা আমাদের গর্ব", 40, bengali), ("Agile Development", 170, latin), ("আমি বাংলায় গান গাই", 300, bengali)]:
+            d.text((60, y), "\u2022", fill="black", font=latin)       # bullet always from the English font
+            d.text((120, y), t, fill="black", font=f)
         buf = io.BytesIO()
         img.save(buf, "PNG")
         md = read_slides(buf.getvalue(), "bn.png")[0].markdown
