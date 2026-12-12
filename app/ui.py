@@ -13,10 +13,11 @@ CSS = """
         --solid:#525871; --on-solid:#FBF3EC; --solid-hover:#444A63; --band:#525871; }
 /* no sidebar anywhere: navigation is the top bar */
 [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"], [data-testid="collapsedControl"] { display:none !important; }
-.block-container, [data-testid="stMainBlockContainer"] { max-width: 1180px !important; width: 100%; margin-left: auto !important; margin-right: auto !important; padding-top: 1.2rem; padding-bottom: 3rem; }
+.block-container, [data-testid="stMainBlockContainer"] { max-width: 74rem !important; width: 100%; margin-left: auto !important; margin-right: auto !important; padding-top: 4rem; padding-bottom: 3rem; }
 html, body, [class*="st-"] { -webkit-font-smoothing: antialiased; }
-/* type scale: body 16px, page title 36px, section heading 30px, sub-heading 20px, hero 44px */
-html { font-size: 16px; }
+/* type scale (rem; 1rem = 16px on a 1280px screen): body 16px, page title 36px, section heading 30px, sub-heading 20px, hero 44px */
+/* 16px up to 1280px wide, growing to 20px on large screens so the page fills the screen */
+html { font-size: clamp(16px, calc(16px + (100vw - 1280px) * .01), 20px); }
 .stApp, .stApp p, .stApp li, .stApp label, [data-testid="stMarkdownContainer"] p, [data-testid="stMarkdownContainer"] li { font-size: 1rem; }
 h1 { font-size: 2.25rem !important; font-weight: 700 !important; color: var(--concrete); letter-spacing: -0.015em; line-height: 1.15 !important; padding: .3rem 0 .4rem !important; }
 h2 { font-size: 1.85rem !important; font-weight: 680 !important; color: var(--concrete); line-height: 1.2 !important; }

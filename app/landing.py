@@ -31,6 +31,7 @@ LANDING_CSS = """
 .win .slide { background: #FFFDFB; border-radius: 8px; padding: .9rem 1rem; color: #1d1d1d; font-weight: 700; font-size: 1.02rem; line-height: 1.75; border: 1px solid rgba(0,0,0,.06); }
 .stApp .win .slide, .stApp .win .slide small, .stApp .win .slide b { color: #1d1d1d !important; }
 .win .slide small { display: block; font-weight: 700; font-size: 1.02rem; padding-left: 1.4rem; }
+.win .mdtxt { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .92rem; line-height: 1.75; color: var(--ink); }
 .win pre { margin: 0; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .92rem; line-height: 1.75; color: var(--ink); white-space: pre-wrap; background: none; padding: 0; }
 .win .tags { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .9rem; }
 .win .tags span { font-size: .8rem; padding: .15rem .6rem; border-radius: 999px; background: rgba(205,159,160,.28); color: var(--concrete); }
@@ -93,7 +94,7 @@ def hero() -> str:
             '<div class="slide">• Development Methodologies<br>• Agile Development<br>• Extreme Programming (XP)'
             '<small>• How It Works for Me?</small>• Develop Your Own Methodology</div></div>'
             '<div class="pane"><div class="cap">Markdown</div>'
-            '<pre>- Development Methodologies\n- Agile Development\n- Extreme Programming (XP)\n  - How It Works for Me?\n- Develop Your Own Methodology</pre>'
+            '<div class="mdtxt">- Development Methodologies<br>- Agile Development<br>- Extreme Programming (XP)<br>&nbsp;&nbsp;- How It Works for Me?<br>- Develop Your Own Methodology</div>'
             '<div class="tags"><span>Text from the picture</span><span>Bullets kept</span><span>Nesting kept</span></div></div>'
             '</div></div></div>'
             '<div class="lp-formats">Works with <b>PDF</b> · <b>Word</b> · <b>Excel</b> · <b>PowerPoint</b> · <b>Images</b> · '
