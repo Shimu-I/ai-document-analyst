@@ -20,5 +20,6 @@ Each update script (`apply_update_vNN.sh`) contains **everything** from the orig
 | v14 | Owner and Claude named as contributors (README, document 15, portfolio, LICENSE); repository address filled in everywhere |
 | v15 | Short recruiter-style root README (template order, preview picture in the root folder); portfolio case study in PORTFOLIO.md and docs/16; `scripts/make_preview.py` |
 | v16 | Page scales with the screen (16px at 1280px wide, up to 20px and a 74rem column on large screens); top bar no longer hidden under Streamlit's header; hero Markdown shows one line per bullet |
+| v17 | Streamlit's own header, top line and `»` icon hidden; less space above the top bar and below it |
 
 Versions v1 to v6 were delivered as separate files earlier; this list was written afterwards from the project history.

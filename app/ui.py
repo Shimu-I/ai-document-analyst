@@ -13,7 +13,9 @@ CSS = """
         --solid:#525871; --on-solid:#FBF3EC; --solid-hover:#444A63; --band:#525871; }
 /* no sidebar anywhere: navigation is the top bar */
 [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"], [data-testid="collapsedControl"] { display:none !important; }
-.block-container, [data-testid="stMainBlockContainer"] { max-width: 74rem !important; width: 100%; margin-left: auto !important; margin-right: auto !important; padding-top: 4rem; padding-bottom: 3rem; }
+.block-container, [data-testid="stMainBlockContainer"] { max-width: 74rem !important; width: 100%; margin-left: auto !important; margin-right: auto !important; padding-top: 1rem; padding-bottom: 3rem; }
+/* Streamlit's own header, toolbar and top line are not used (navigation is the top bar) */
+[data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stDecoration"], [data-testid="stStatusWidget"] { display: none !important; }
 html, body, [class*="st-"] { -webkit-font-smoothing: antialiased; }
 /* type scale (rem; 1rem = 16px on a 1280px screen): body 16px, page title 36px, section heading 30px, sub-heading 20px, hero 44px */
 /* 16px up to 1280px wide, growing to 20px on large screens so the page fills the screen */
@@ -39,7 +41,7 @@ p, li { line-height: 1.65; }
 [data-testid="stPageLink"] a { border-radius: 8px; padding: .35rem .6rem; font-size: 1rem; white-space: nowrap; color: var(--ink); justify-content: center; }
 [data-testid="stPageLink"] a:hover { background: rgba(82,88,113,.08); }
 [data-testid="stPageLink"] a[aria-current="page"] { background: rgba(205,159,160,.28); color: var(--concrete); font-weight: 650; }
-.topline { border: 0; border-top: 1px solid var(--line); margin: .5rem 0 1.4rem; }
+.topline { border: 0; border-top: 1px solid var(--line); margin: .7rem 0 .4rem; }
 /* home */
 .hero { padding: 2.6rem 2rem 2.2rem; border-radius: 16px; background: linear-gradient(160deg, rgba(248,204,170,.55), rgba(205,159,160,.28)); }
 .hero .eyebrow { font-size: .85rem; letter-spacing: .12em; text-transform: uppercase; color: var(--concrete); font-weight: 650; opacity:.8; }
