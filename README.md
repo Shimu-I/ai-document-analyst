@@ -1,84 +1,90 @@
-<!-- BANNER -->
-<p align="center">
-  <img src="docs/assets/banner.png" alt="AI Document Analyst: any file to clean Markdown" width="100%">
-</p>
+<p align="center"><img src="preview.png" alt="A slide saved as a picture and the Markdown the tool returns for it" width="100%"></p>
 
-<h1 align="center">AI Document Analyst</h1>
-<p align="center"><b>Turn PDFs, Office files, slide pictures and data files into compact Markdown for AI chats.<br>Local, free, no API key.</b></p>
+# AI Document Analyst
+
+> Local tool that converts PDF, Office, image and data files into compact Markdown for AI chats, and reads text from slides saved as pictures (English and Bengali OCR).
+
+**Headline Result:** estimated tokens for a generated 40-record JSON file fall from 1,416 (minified) to 716 (-49%). Samples are generated, so real documents will differ.
+**Primary Category:** AI Engineering | **Status:** In Progress
 
 <p align="center">
   <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-blue">
-  <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-green">
   <img alt="Tests 131 passing" src="https://img.shields.io/badge/tests-131%20passing-brightgreen">
-  <img alt="Status: working prototype" src="https://img.shields.io/badge/status-working%20prototype-orange">
+  <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-green">
 </p>
 
-<p align="center">
-  <a href="#4-quick-start">Quick start</a> ·
-  <a href="docs/README.md">Documentation</a> ·
-  <a href="docs/08_user_guide.md">User guide</a> ·
-  <a href="PORTFOLIO.md">Portfolio page</a> ·
-  <a href="CHANGELOG.md">Changelog</a> ·
-  <a href="https://github.com/Shimu-I/ai-document-analyst">GitHub</a>
-</p>
+## Project Preview & Demo
+
+The picture above is real tool output: a generated slide picture on the left, the Markdown returned by `src/slides.py` on the right. No hosted demo exists yet; the app runs locally (see [Usage](#usage)).
 
 <p align="center">
   <img src="docs/assets/ui_home_light.png" alt="Home page, soft light theme" width="49%">
   <img src="docs/assets/ui_home_dim.png" alt="Home page, Dim theme" width="49%">
 </p>
-<p align="center"><sub>Home page in the soft light theme and in Dim mode (rendered from the page's HTML and CSS).</sub></p>
+<p align="center"><sub>Web app Home page in light and Dim themes (rendered from the page's HTML and CSS).</sub></p>
 
-## Contents
+## Key Features
 
-1. [Overview](#1-overview)
-2. [Key features](#2-key-features)
-3. [Screenshots](#3-screenshots)
-4. [Quick start](#4-quick-start)
-5. [Usage](#5-usage)
-6. [How it works](#6-how-it-works)
-7. [Tech stack](#7-tech-stack)
-8. [Results](#8-results)
-9. [Project structure](#9-project-structure)
-10. [Documentation](#10-documentation)
-11. [Limitations](#11-limitations)
-12. [Future improvements](#12-future-improvements)
-13. [Contributors and license](#13-contributors-and-license)
+- **Many formats, one result:** PDF, DOCX, XLSX, PPTX, CSV, images, JSON, YAML, TOML, XML, HTML, notebooks and code.
+- **Slides saved as pictures:** OCR text keeps bullets, nesting and headings; English and Bengali (`--lang auto`).
+- **PDF layout recovery:** headings from font size, two-column reading order, tables, header and footer removal, OCR for scans.
+- **Token tools:** compact mode, splitting by token budget, token estimate.
+- **Four interfaces over one service layer:** Streamlit web app, Tkinter desktop window (slide beside its text, linked), CLI, FastAPI.
+- **Summaries that cannot invent numbers:** extractive by default; an optional AI summary is rejected if it adds a number missing from the document.
 
-## 1. Overview
+## Results & Evaluation
 
-AI Document Analyst reads a file and returns three things: a clean Markdown version of its content, a statement of what kind of document it is, and a short summary.
+Method: the tool and Microsoft `markitdown` (baseline) convert generated sample files; output is compared with known content in `data/samples/expected/`. Details: [docs/10](docs/10_testing_and_evaluation.md).
 
-- **Inputs:** PDF, DOCX, XLSX, PPTX, CSV, images (OCR), JSON, YAML, TOML, XML, HTML, Jupyter notebooks and source code.
-- **Interfaces:** a web app, a desktop window, a command line and an HTTP API, all over one code path.
-- **Runs offline.** Nothing is uploaded to other services and no paid API is needed.
+| Metric | Baseline | Final |
+| ------ | -------- | ----- |
+| Reading order, 3 sample PDFs | 52% to 93% (markitdown) | 100% |
+| Headings recovered, 3 sample PDFs | 0 of 22 (markitdown) | 22 of 22 |
+| Word recall, scanned PDF | 0% (markitdown has no OCR) | 99.1% |
+| Estimated tokens, 40-record JSON | 1,416 (minified) | 716 |
+| Automated checks | n/a | 131 tests and 49 corner cases pass |
 
-**Why it exists.** AI chats count and limit tokens. Documents waste many of them: page headers repeated on every PDF page, JSON braces and repeated keys, padded tables, slides sent as pictures when only the text matters. Asking a chatbot to "convert this to Markdown" also spends output tokens re-typing the file and uploads it to a third party.
+Caveats: samples are small and generated, and the rules were tuned on them. Savings against a chatbot's own file reader were not measured.
 
-**What it does about it.** Convert once, locally. The Markdown keeps the text, tables and structure, drops layout noise, and reports everything that could not be converted (pictures, headers, low OCR confidence) as warnings instead of hiding it. Compact mode shrinks the result further, and `--max-tokens N` splits long documents into parts that fit a chat limit.
+## Problem & Motivation
 
-## 2. Key features
+AI chats limit and count tokens. Documents waste them on repeated page headers, JSON braces and padded tables, and slides saved as pictures cannot be copied as text. Asking a chatbot to convert a file spends output tokens and uploads the file to a third party.
 
-| Area | What it does |
-|---|---|
-| **Formats** | PDF, Word, Excel, PowerPoint, CSV, images, data files, HTML, notebooks, code. One result type for all. |
-| **Slides saved as pictures** | Text inside pictures in PowerPoint, Word and PDF files is read with OCR, keeping bullets and nesting. English and Bengali (`--lang auto`). |
-| **Desktop window** | Original slide on the left, its text in the same layout on the right. Click a text line to mark its place on the slide, or click the slide to select the line. Text is editable. |
-| **Equations, tables, diagrams** | Word equations become LaTeX; PDF equations and diagrams are saved as images with their text; tables stay tables. |
-| **PDF layout recovery** | Headings from font size, two-column reading order, tables, header and footer removal, OCR fallback for scans. |
-| **Web app** | Top navigation, landing page, Convert, Dashboard, User guide and an in-app Documentation page with search. Soft light theme and Dim mode. |
-| **Model status chip** | The top bar shows whether the open-source AI model used for summaries is running. |
-| **Token tools** | Compact mode, split by token budget, token estimate, image-versus-text cost comparison. |
-| **Honest summaries** | Extractive by default (cannot invent). An optional AI summary is rejected if it contains numbers missing from the document. |
+## Technical Architecture
 
-## 3. Screenshots
+<p align="center"><img src="docs/assets/01_architecture.png" alt="Architecture diagram" width="85%"></p>
 
-| Command line (real output) | Image to Markdown (sample article) |
-|---|---|
-| <img src="docs/assets/terminal.png" alt="CLI output"> | <img src="docs/assets/image_to_markdown.png" alt="Image to Markdown"> |
+A converter chosen by file type returns a shared `ConvertedDocument`. `src/analyze/` classifies and summarises it. `src/service.py` serves the web app, CLI and API identically, and `src/slides.py` feeds the desktop window. More: [docs/04](docs/04_system_architecture.md).
 
-The Home page renderings above are built from the page's own HTML and CSS. Captures of the running web app and of the desktop window can be added to `docs/assets/` (for example `ui_convert.png`, `desktop_window.png`) and linked here.
+## Tech Stack
 
-## 4. Quick start
+| Component | Technologies |
+| --------- | ------------ |
+| Language | Python 3.11+ |
+| Parsing | pdfplumber, python-docx, openpyxl, python-pptx, BeautifulSoup, PyYAML |
+| OCR | Tesseract (pytesseract), Pillow |
+| Interfaces | Streamlit, Tkinter, argparse, FastAPI |
+| Optional AI summary | Ollama or any OpenAI-compatible endpoint, Anthropic API |
+| Storage | SQLite (conversion history; no document text stored) |
+| Tooling | unittest / pytest, Docker |
+
+## Project Structure
+
+```text
+ai-document-analyst/
+├── src/            convert/ (pdf, office, image, picture_ocr ...), analyze/, llm/, service.py, slides.py, cli.py
+├── app/            streamlit_app.py, landing.py, ui.py, views/, desktop.py
+├── api/main.py     FastAPI
+├── scripts/        evaluate_fidelity.py, corner_cases.py, make_preview.py, run_desktop.sh
+├── tests/          131 tests
+├── data/samples/   generated documents and expected content
+├── docs/           16 numbered documents, portfolio case study, deep_dive/, assets/
+└── preview.png, PORTFOLIO.md, CHANGELOG.md, LICENSE
+```
+
+## Installation & Setup
+
+Prerequisites: Python 3.11+ and the Tesseract program.
 
 ```bash
 git clone https://github.com/Shimu-I/ai-document-analyst.git
@@ -86,144 +92,57 @@ cd ai-document-analyst
 sudo apt install -y python3 python3-venv tesseract-ocr     # macOS: brew install python tesseract
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-streamlit run app/streamlit_app.py                         # opens http://localhost:8501
 ```
 
-Optional extras:
+Optional: `tesseract-ocr-ben` (Bengali), `python3-tk` (desktop window), `libreoffice-impress` (PowerPoint and Word read as slides). Docker: `docker compose up --build`. More: [docs/07](docs/07_installation_and_setup.md).
 
-| For | Install |
-|---|---|
-| Bengali text in pictures | `sudo apt install tesseract-ocr-ben` |
-| Desktop window | `sudo apt install python3-tk` |
-| PowerPoint, Word and old `.doc/.xls/.ppt` files read as slides | `sudo apt install libreoffice-impress libreoffice-writer libreoffice-calc` |
-| Docker | `docker compose up --build` |
-
-Full setup, other systems and a check list: [docs/07](docs/07_installation_and_setup.md).
-
-## 5. Usage
+## Usage
 
 ```bash
-streamlit run app/streamlit_app.py                       # web app, http://localhost:8501
-bash scripts/run_desktop.sh                              # desktop window (slides beside their text)
-python -m src.cli report.pdf --compact -o markdown/      # one file
-python -m src.cli book.pdf --max-tokens 3000             # parts of about 3,000 tokens
-python -m src.cli paper.pdf --images -o out/             # keep figures and equations as images
-python -m src.cli deck.pptx --pictures-ocr -o out/       # read text inside slide pictures
-python -m src.cli scan.png --stdout --lang auto          # OCR to the terminal (English + Bengali)
-uvicorn api.main:app                                     # API docs at http://localhost:8000/docs
+streamlit run app/streamlit_app.py                    # web app at http://localhost:8501
+bash scripts/run_desktop.sh                           # desktop window
+python -m src.cli report.pdf --compact -o markdown/   # convert one file
+python -m src.cli deck.pptx --pictures-ocr -o out/    # read text inside slide pictures
+python -m src.cli scan.png --stdout --lang auto       # OCR to the terminal
+uvicorn api.main:app                                  # API docs at http://localhost:8000/docs
 ```
 
-Every flag, the API fields and a token-saving workflow: [docs/08](docs/08_user_guide.md). Problems and fixes: [docs/13](docs/13_troubleshooting.md).
+Each run returns Markdown plus document type, summary, outline, token estimate and warnings. All flags: [docs/08](docs/08_user_guide.md).
 
-## 6. How it works
+## Reproduce Results
 
-<p align="center"><img src="docs/assets/01_architecture.png" alt="Architecture diagram" width="90%"></p>
-
-1. The file extension selects a converter. Empty, oversized and unsupported files are rejected with clear codes (400, 413, 415, 422).
-2. The converter rebuilds structure: PDF from word geometry, images and slide pictures from OCR word boxes, data files from record shapes.
-3. Optional compact mode removes padding and empty values. The document is classified by weighted keyword cues and summarised.
-4. The output is returned as `.md` (or numbered parts and a `.zip`) with type, summary, outline, token estimate and warnings.
-
-`src/service.py` serves the web app, the CLI and the API identically; `src/slides.py` feeds the desktop window. Details with diagrams: [docs/04](docs/04_system_architecture.md) and [docs/05](docs/05_internal_workflow.md). Rebuilding it step by step: [build from scratch](docs/deep_dive/build_from_scratch.md).
-
-## 7. Tech stack
-
-| Area | Tools |
-|---|---|
-| Language | Python 3.11+ |
-| Parsing | pdfplumber, pypdfium2, python-docx, openpyxl, python-pptx, BeautifulSoup, PyYAML |
-| OCR | Tesseract through pytesseract, Pillow (English and Bengali) |
-| Interfaces | Streamlit (web), Tkinter (desktop), argparse (CLI), FastAPI (API) |
-| Optional AI summary | Ollama or any OpenAI-compatible endpoint, Anthropic API |
-| Quality | unittest/pytest (131 tests), a 49-case corner-case script, a fidelity script |
-| Packaging | Docker, docker-compose |
-
-## 8. Results
-
-| Measure | Result | Caveat |
-|---|---|---|
-| Reading order, 3 sample PDFs | 100% (markitdown: 52% to 93%) | Small, synthetic, tuned-on samples |
-| Headings recovered, 3 sample PDFs | 22 of 22 (markitdown: 0 of 22) | markitdown does not infer headings from PDFs |
-| Scanned sample PDF, word recall | 99.1% | Clean synthetic scan |
-| 40-record JSON, estimated tokens | 2,600 indented, 1,416 minified, 716 readable + compact (-49% vs minified) | One generated file; estimate, not a real tokenizer |
-| Tests | 131 unit tests, 49 corner cases | The web app, API server, Docker and desktop window were not run by the build process |
-
-<p align="center"><img src="docs/assets/fidelity.png" alt="Fidelity comparison" width="48%"> <img src="docs/assets/tokens_json.png" alt="Token comparison" width="48%"></p>
-
-Savings against a chatbot's own file reader were **not** measured. Method and caveats: [docs/10](docs/10_testing_and_evaluation.md).
-
-## 9. Project structure
-
-```text
-ai-document-analyst/
-├── src/
-│   ├── convert/          pdf, office, image, structured, compact, picture_ocr, assets, omml
-│   ├── analyze/          classify.py, summarize.py
-│   ├── llm/              optional AI summary clients
-│   ├── service.py        shared entry point (CLI, API, web app)
-│   ├── slides.py         slide-by-slide reading with line boxes
-│   ├── desktop_model.py  state and geometry of the desktop window
-│   ├── model_status.py   open-source model chip
-│   ├── history.py        SQLite record of conversions (dashboard)
-│   └── cli.py            command line
-├── app/
-│   ├── streamlit_app.py  web entry and navigation
-│   ├── ui.py, landing.py shared look and landing page
-│   ├── views/            home, convert, dashboard, guide, docs
-│   └── desktop.py        Tkinter window
-├── api/main.py           FastAPI
-├── .streamlit/           theme and toolbar settings
-├── scripts/              samples, fidelity, corner cases, diagrams, run_desktop.sh
-├── tests/                131 tests
-├── data/samples/         synthetic documents and expected content
-├── docs/                 15 numbered documents, deep_dive/, assets/
-├── Dockerfile, docker-compose.yml, requirements.txt, packages.txt
-├── CHANGELOG.md          what each update version added
-└── PORTFOLIO.md          portfolio card and details page
+```bash
+python -m unittest discover -s tests -t .      # expected: Ran 131 tests ... OK (skipped depends on installed programs)
+python scripts/corner_cases.py                 # expected: 49 passed, 0 failed
+python scripts/evaluate_fidelity.py            # fidelity table (markitdown column appears if it is installed)
 ```
 
-## 10. Documentation
+No random components, so no seed. Tests take about 10 to 15 seconds on the build machine.
 
-| # | Document | # | Document |
-|---|---|---|---|
-| 01 | [Project overview](docs/01_project_overview.md) | 09 | [Reproducibility guide](docs/09_reproducibility_guide.md) |
-| 02 | [Features and functionalities](docs/02_features_and_functionalities.md) | 10 | [Testing and evaluation](docs/10_testing_and_evaluation.md) |
-| 03 | [Technology stack](docs/03_technology_stack.md) | 11 | [Limitations and known issues](docs/11_limitations_and_known_issues.md) |
-| 04 | [System architecture](docs/04_system_architecture.md) | 12 | [Future improvements](docs/12_future_improvements.md) |
-| 05 | [Internal workflow](docs/05_internal_workflow.md) | 13 | [Troubleshooting](docs/13_troubleshooting.md) |
-| 06 | [Implementation details](docs/06_implementation_details.md) | 14 | [References and acknowledgements](docs/14_references_and_acknowledgements.md) |
-| 07 | [Installation and setup](docs/07_installation_and_setup.md) | 15 | [Contributors and license](docs/15_contributors_and_license.md) |
-| 08 | [User guide](docs/08_user_guide.md) | | Older long chapters: [deep_dive/](docs/deep_dive/) |
+## Failure Cases
 
-The same documents are readable inside the web app on the **Docs** page, with search and diagrams.
+| Input | What goes wrong | Why |
+| ----- | --------------- | --- |
+| Scanned page with small print | Names and numbers can be misread | OCR confidence drops; doubtful words are reported |
+| PDF table without ruling lines | Columns run together as plain text | No lines to detect cell borders |
+| PDF equation | Saved as an image, not LaTeX | Equations are detected by fonts and symbols only |
+| Word header, footnote, text box | Not included (a warning is shown) | Extra XML parts are not read yet |
 
-## 11. Limitations
+## Limitations & Future Work
 
-- Pictures, charts and handwriting are not described; they can be saved as image files, but only text is read. PDF equations are images, not LaTeX.
-- OCR can misread names, numbers and small print. Bengali was checked only on generated text in one font.
-- Borderless PDF tables become plain text. Word headers, footers, footnotes and text boxes are not included (a warning is shown).
-- The web app and the desktop window were written and tested against stand-ins for Streamlit and Tkinter; a first real run can show small layout problems.
-- Evaluation uses small synthetic samples; there is no real-document corpus and no measured savings against chatbots.
-- No login or rate limit on the web app or the API: not for public exposure as it is. Tested on Linux only.
+- Evaluated on generated samples only; no real-document set and no real tokenizer.
+- Desktop window and Bengali reading were checked mostly on generated input; real-machine runs may show small problems.
+- No login or rate limit: not for public exposure as it is.
+- Next: real-document evaluation set, free hosted demo, borderless tables, API password. Full list: [docs/12](docs/12_future_improvements.md).
 
-Full list: [docs/11](docs/11_limitations_and_known_issues.md).
+## Contributors & Acknowledgements
 
-## 12. Future improvements
+- **Shimu-I** ([@Shimu-I](https://github.com/Shimu-I)): project owner; idea, direction, review, testing on a real machine, publishing.
+- **Claude** (AI assistant by Anthropic): wrote and tested code and documents under the owner's direction.
+- External tools: Tesseract, pdfplumber, Streamlit, FastAPI, markitdown (baseline). See [docs/14](docs/14_references_and_acknowledgements.md).
 
-- Captures from the running apps and a free hosted demo ([deployment notes](docs/deep_dive/deployment_free.md)).
-- A real-document evaluation set and a real tokenizer option.
-- Drag and drop for the desktop window, and a packaged program that runs without Python.
-- Borderless table detection, Word headers and footnotes, right-to-left language tests, an API password.
+Documentation: [all 16 documents](docs/README.md) · [portfolio case study](PORTFOLIO.md) · [changelog](CHANGELOG.md)
 
-Full list: [docs/12](docs/12_future_improvements.md).
+## License
 
-## 13. Contributors and license
-
-| Contributor | Role |
-|---|---|
-| **Shimu-I** ([@Shimu-I](https://github.com/Shimu-I)) | Project owner: idea, direction, review, testing on a real machine, publishing |
-| **Claude** (AI assistant by Anthropic) | Development partner: wrote and tested code and documents in the build sessions, under the owner's direction |
-
-Repository: <https://github.com/Shimu-I/ai-document-analyst>. Issues and pull requests are welcome; adding a failing case to `scripts/corner_cases.py` first makes a good bug report.
-
-License: MIT, see [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE).

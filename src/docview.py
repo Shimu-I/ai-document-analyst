@@ -12,7 +12,7 @@ DOCS = Path(__file__).resolve().parents[1] / "docs"
 DIAGRAMS = DOCS / "assets" / "diagrams"
 
 GROUPS = [("Understand", ["01", "02", "03"]), ("How it works", ["04", "05", "06"]), ("Use it", ["07", "08", "09"]),
-          ("Trust it", ["10", "11", "12"]), ("Help", ["13", "14"]), ("Project", ["15"])]
+          ("Trust it", ["10", "11", "12"]), ("Help", ["13", "14"]), ("Project", ["15", "16"])]
 
 
 def title_of(path: Path) -> str:

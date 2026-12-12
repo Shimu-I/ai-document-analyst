@@ -39,6 +39,7 @@ flowchart LR
 | 13 | [Troubleshooting](13_troubleshooting.md) | Errors, causes, fixes |
 | 14 | [References and Acknowledgements](14_references_and_acknowledgements.md) | Sources and tools |
 | 15 | [Contributors and License](15_contributors_and_license.md) | People, how to contribute, MIT license |
+| 16 | [Portfolio case study](16_portfolio_case_study.md) | One-page, recruiter-focused summary of the project |
 
 ## Deep dive chapters
 

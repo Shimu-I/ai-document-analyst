@@ -216,7 +216,7 @@ class DocViewTests(unittest.TestCase):
         from src import docview
         docs = docview.list_docs()
         nums = [d["number"] for d in docs if d["number"]]
-        self.assertEqual(nums, [f"{i:02d}" for i in range(1, 16)])           # 01 to 15, in order
+        self.assertEqual(nums, [f"{i:02d}" for i in range(1, 17)])           # 01 to 16, in order
         self.assertTrue(all(d["title"] and not d["title"][0].isdigit() for d in docs))
         self.assertTrue(any(d["group"] == "Deep dive" for d in docs))
 

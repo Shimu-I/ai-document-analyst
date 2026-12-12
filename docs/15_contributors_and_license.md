@@ -28,4 +28,4 @@ The project is a working prototype and accepts issues and pull requests once it 
 The project is released under the **MIT License** (file `LICENSE`, copyright line "2026 Shimu-I and Claude (AI assistant by Anthropic)"). Third-party libraries keep their own licenses; see [14 References and Acknowledgements](14_references_and_acknowledgements.md).
 
 ---
-Previous: [14 References and Acknowledgements](14_references_and_acknowledgements.md) · Back to [index](README.md)
+Previous: [14 References and Acknowledgements](14_references_and_acknowledgements.md) · Next: [16 Portfolio Case Study](16_portfolio_case_study.md)

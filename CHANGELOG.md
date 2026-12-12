@@ -18,5 +18,6 @@ Each update script (`apply_update_vNN.sh`) contains **everything** from the orig
 | v12 | Top bar items on one line and no longer clipped; Dim mode: readable text on buttons, step circles, stat band and slide picture |
 | v13 | Root README reorganised (contents, screenshots of the Home page in light and Dim, quick start, documentation index, current project structure and links) |
 | v14 | Owner and Claude named as contributors (README, document 15, portfolio, LICENSE); repository address filled in everywhere |
+| v15 | Short recruiter-style root README (template order, preview picture in the root folder); portfolio case study in PORTFOLIO.md and docs/16; `scripts/make_preview.py` |
 
 Versions v1 to v6 were delivered as separate files earlier; this list was written afterwards from the project history.
