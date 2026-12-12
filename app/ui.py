@@ -88,6 +88,8 @@ p, li { line-height: 1.65; }
 .st-key-topbar [data-testid="stColumn"] a:hover, .st-key-topbar .navlink:hover { background: rgba(82,88,113,.12); }
 .st-key-topbar [data-testid="stColumn"] a[aria-current="page"] { background: rgba(82,88,113,.14); color: var(--concrete) !important; font-weight: 700; box-shadow: inset 0 -3px 0 var(--rose); }
 .st-key-topbar .brand { font-size: 1.15rem; font-weight: 700; }
+/* Streamlit's page links wrap their text in extra elements with their own weight; make them match the other links */
+.st-key-topbar [data-testid="stColumn"] a *, .st-key-topbar [data-testid="stPageLink"] a p { font-weight: inherit !important; font-size: inherit !important; }
 .st-key-topbar [data-testid="stColumn"]:nth-last-child(2) a:hover { background: var(--solid-hover); }
 .topline { display: none; }
 /* more room between the links as the screen gets wider (kept tight below 1500px so the bar stays on one row) */

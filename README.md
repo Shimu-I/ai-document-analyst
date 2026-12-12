@@ -18,11 +18,11 @@
 
 The picture above is real tool output: a generated slide picture on the left, the Markdown returned by `src/slides.py` on the right (`scripts/make_preview.py` rebuilds it). No hosted demo exists yet; the app runs locally (see [Usage](#usage)).
 
-<p align="center">
-  <img src="docs/assets/ui_home_light.png" alt="Home page, soft light theme" width="49%">
-  <img src="docs/assets/ui_home_dim.png" alt="Home page, Dim theme" width="49%">
-</p>
-<p align="center"><sub>Web app Home page in light and Dim themes (rendered from the page's HTML and CSS).</sub></p>
+<p align="center"><img src="docs/assets/ui_home.png" alt="Web app Home page: top navigation, headline and the slide-to-Markdown card" width="100%"></p>
+<p align="center"><sub>Web app Home page in the light theme (screenshot of the running app).</sub></p>
+
+<p align="center"><img src="docs/assets/ui_home_dim.png" alt="Web app Home page in Dim mode" width="100%"></p>
+<p align="center"><sub>The same page in Dim mode. This one is rendered from the page's own HTML and CSS (<code>scripts/make_home_dim.py</code>); a screenshot of the running app in Dim mode is still to be added.</sub></p>
 
 ## Key Features
 
