@@ -8,7 +8,7 @@ LANDING_CSS = """
 <style>
 .lp { --maxw: 1100px; }
 .lp a { text-decoration: none !important; }
-.lp-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center; padding: 1.6rem 0 1.6rem; }
+.lp-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center; padding: 1rem 0; min-height: calc(100vh - 12rem); }  /* fills the first screen, so the next section starts below it */
 .lp-badge { display: inline-block; font-size: .9rem; font-weight: 600; color: var(--concrete); background: rgba(205,159,160,.28);
             padding: .25rem .8rem; border-radius: 999px; margin-bottom: 1.1rem; }
 .lp-hero h1 { font-size: clamp(2.4rem, 1.5vw + 1.5rem, 3.1rem) !important; line-height: 1.1 !important; letter-spacing: -.02em; margin: 0 0 1rem !important; padding: 0 !important; }
@@ -35,7 +35,7 @@ LANDING_CSS = """
 .win pre { margin: 0; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .92rem; line-height: 1.75; color: var(--ink); white-space: pre-wrap; background: none; padding: 0; }
 .win .tags { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .9rem; }
 .win .tags span { font-size: .8rem; padding: .15rem .6rem; border-radius: 999px; background: rgba(205,159,160,.28); color: var(--concrete); }
-.lp-formats { text-align: center; color: var(--muted); font-size: 1rem; padding: 1.1rem 0 .4rem; border-top: 1px solid var(--line); }
+.lp-formats { text-align: center; color: var(--muted); font-size: 1rem; padding: 1.1rem 0 .4rem; border-top: 1px solid var(--line); margin-bottom: 3.8rem; }
 .lp-formats b { color: var(--concrete); font-weight: 650; margin: 0 .35rem; }
 .lp-sec { padding: 3.2rem 0 0; }
 .lp-sec .kick { font-size: .9rem; font-weight: 650; letter-spacing: .1em; text-transform: uppercase; color: var(--steel); }

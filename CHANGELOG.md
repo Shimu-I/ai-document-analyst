@@ -25,5 +25,6 @@ Each update script (`apply_update_vNN.sh`) contains **everything** from the orig
 | v19 | README: project-specific preview picture with readable text, larger architecture diagram, top lines fixed; two OCR limits recorded |
 | v20 | Page column follows the window width (94% of the screen) instead of a fixed 74rem cap |
 | v21 | Top bar: own panel, bolder links, more space between links on wider screens, current page marked; hero: less empty space, two-line heading |
+| v22 | Hero fills the first screen so the About section no longer shows at the bottom; Streamlit's top padding overridden |
 
 Versions v1 to v6 were delivered as separate files earlier; this list was written afterwards from the project history.
