@@ -13,7 +13,7 @@ CSS = """
         --solid:#525871; --on-solid:#FBF3EC; --solid-hover:#444A63; --band:#525871; }
 /* no sidebar anywhere: navigation is the top bar */
 [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"], [data-testid="collapsedControl"] { display:none !important; }
-.block-container, [data-testid="stMainBlockContainer"] { max-width: 74rem !important; width: 100%; margin-left: auto !important; margin-right: auto !important; padding-top: 1rem; padding-bottom: 3rem; }
+.block-container, [data-testid="stMainBlockContainer"] { max-width: min(94vw, 130rem) !important; width: 100%; margin-left: auto !important; margin-right: auto !important; padding-top: 1rem; padding-bottom: 3rem; }
 /* Streamlit's own header, toolbar and top line are not used (navigation is the top bar) */
 [data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stDecoration"], [data-testid="stStatusWidget"] { display: none !important; }
 html, body, [class*="st-"] { -webkit-font-smoothing: antialiased; }

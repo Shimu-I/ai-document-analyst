@@ -23,5 +23,6 @@ Each update script (`apply_update_vNN.sh`) contains **everything** from the orig
 | v17 | Streamlit's own header, top line and `»` icon hidden; less space above the top bar and below it |
 | v18 | Bengali test draws English and bullets with an English font and Bengali words with a Bengali font (it failed on machines whose Bengali font has no Latin letters) |
 | v19 | README: project-specific preview picture with readable text, larger architecture diagram, top lines fixed; two OCR limits recorded |
+| v20 | Page column follows the window width (94% of the screen) instead of a fixed 74rem cap |
 
 Versions v1 to v6 were delivered as separate files earlier; this list was written afterwards from the project history.
