@@ -70,7 +70,7 @@ p, li { line-height: 1.65; }
 /* top bar: one row; items centred on one line; the last two items (app button, theme switch) sit at the right */
 .st-key-topbar, .st-key-topbar * { overflow: visible !important; }
 .st-key-topbar [data-testid="stHorizontalBlock"] { flex-wrap: wrap; gap: .25rem .3rem; align-items: center !important; }
-@media (min-width: 1100px) { .st-key-topbar [data-testid="stHorizontalBlock"] { flex-wrap: nowrap; } }
+@media (min-width: 1250px) { .st-key-topbar [data-testid="stHorizontalBlock"] { flex-wrap: nowrap; } }
 .st-key-topbar [data-testid="stColumn"] { flex: 0 0 auto !important; width: auto !important; min-width: 0 !important; align-self: center !important; padding: 0 !important; }
 .st-key-topbar [data-testid="stVerticalBlock"], .st-key-topbar [data-testid="stElementContainer"], .st-key-topbar [data-testid="stMarkdownContainer"],
 .st-key-topbar [data-testid="stPageLink"] { margin: 0 !important; gap: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; }
@@ -82,6 +82,19 @@ p, li { line-height: 1.65; }
 .st-key-topbar [data-testid="stColumn"]:nth-last-child(2) a { background: var(--solid); font-weight: 650; }
 .st-key-topbar [data-testid="stColumn"]:nth-last-child(2) a, .st-key-topbar [data-testid="stColumn"]:nth-last-child(2) a * { color: var(--on-solid) !important; }
 .st-key-topbar [data-testid="stColumn"]:nth-last-child(2) a:hover { background: var(--solid-hover); }
+/* the bar is a panel of its own, with darker, bolder links and a clear current page */
+.st-key-topbar { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: .5rem 1rem !important; box-shadow: 0 2px 12px rgba(82,88,113,.10); }
+.st-key-topbar [data-testid="stColumn"] a, .st-key-topbar .navlink { font-size: 1.05rem; font-weight: 600; color: var(--ink) !important; text-decoration: none !important; border-radius: 9px; }
+.st-key-topbar [data-testid="stColumn"] a:hover, .st-key-topbar .navlink:hover { background: rgba(82,88,113,.12); }
+.st-key-topbar [data-testid="stColumn"] a[aria-current="page"] { background: rgba(82,88,113,.14); color: var(--concrete) !important; font-weight: 700; box-shadow: inset 0 -3px 0 var(--rose); }
+.st-key-topbar .brand { font-size: 1.15rem; font-weight: 700; }
+.st-key-topbar [data-testid="stColumn"]:nth-last-child(2) a:hover { background: var(--solid-hover); }
+.topline { display: none; }
+/* more room between the links as the screen gets wider (kept tight below 1500px so the bar stays on one row) */
+@media (min-width: 1600px) { .st-key-topbar [data-testid="stColumn"] a, .st-key-topbar .navlink { padding: 0 .85rem !important; }
+  .st-key-topbar [data-testid="stHorizontalBlock"] { gap: .25rem .55rem; } }
+@media (min-width: 1850px) { .st-key-topbar [data-testid="stColumn"] a, .st-key-topbar .navlink { padding: 0 1.05rem !important; }
+  .st-key-topbar [data-testid="stHorizontalBlock"] { gap: .25rem .8rem; } }
 .navlink { display: inline-flex; align-items: center; min-height: 2.4rem; padding: 0 .6rem; border-radius: 8px; color: var(--ink) !important; text-decoration: none !important;
            font-size: 1rem; white-space: nowrap; }
 .navlink:hover { background: rgba(82,88,113,.08); }
@@ -120,6 +133,10 @@ h1, h2, h3, h4 { color: #F8CCAA !important; }
 .hero { background: linear-gradient(160deg, rgba(205,159,160,.28), rgba(133,124,145,.25)); }
 .hero p, .feat, .stat { color: var(--ink); } .feat b, .stat { color: #F8CCAA; }
 .chip { background: rgba(205,159,160,.22); color: #F3DCD0; }
+.st-key-topbar { box-shadow: 0 2px 12px rgba(0,0,0,.25); }
+.st-key-topbar [data-testid="stColumn"] a, .st-key-topbar .navlink { color: #F3E6DC !important; }
+.st-key-topbar [data-testid="stColumn"] a:hover, .st-key-topbar .navlink:hover { background: rgba(242,193,163,.14); }
+.st-key-topbar [data-testid="stColumn"] a[aria-current="page"] { background: rgba(242,193,163,.18); color: #F8CCAA !important; }
 .endcta { background: rgba(205,159,160,.16) !important; }
 .lp-badge, .win .tags span { color: #F8CCAA !important; }
 .step-no { background: var(--solid); color: var(--on-solid); }

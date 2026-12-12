@@ -8,11 +8,11 @@ LANDING_CSS = """
 <style>
 .lp { --maxw: 1100px; }
 .lp a { text-decoration: none !important; }
-.lp-hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 3rem; align-items: center; padding: 2.4rem 0 2.2rem; }
+.lp-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center; padding: 1.6rem 0 1.6rem; }
 .lp-badge { display: inline-block; font-size: .9rem; font-weight: 600; color: var(--concrete); background: rgba(205,159,160,.28);
             padding: .25rem .8rem; border-radius: 999px; margin-bottom: 1.1rem; }
-.lp-hero h1 { font-size: 3rem !important; line-height: 1.1 !important; letter-spacing: -.02em; margin: 0 0 1rem !important; padding: 0 !important; }
-.lp-hero p.lead { font-size: 1.2rem; line-height: 1.6; color: var(--ink); margin: 0 0 1.6rem; max-width: 33rem; }
+.lp-hero h1 { font-size: clamp(2.4rem, 1.5vw + 1.5rem, 3.1rem) !important; line-height: 1.1 !important; letter-spacing: -.02em; margin: 0 0 1rem !important; padding: 0 !important; }
+.lp-hero p.lead { font-size: 1.2rem; line-height: 1.6; color: var(--ink); margin: 0 0 1.4rem; max-width: 40rem; }
 .lp-cta { display: flex; flex-wrap: wrap; gap: .8rem; margin-bottom: 1.1rem; }
 .btn { display: inline-block; padding: .8rem 1.5rem; border-radius: 10px; font-weight: 650; font-size: 1.05rem; }
 .btn.primary { background: var(--solid); color: var(--on-solid) !important; }
