@@ -74,8 +74,10 @@ with c2.container(border=True):
 c3, c4 = st.columns(2)
 with c3.container(border=True):
     st.markdown("**By document type**")
-    st.bar_chart(good.groupby("doc_type").size().rename("documents"), color="#525871") \
-        if len(good) else st.caption("Nothing converted yet in this selection.")
+    if len(good):
+        st.bar_chart(good.groupby("doc_type").size().rename("documents"), color="#525871")
+    else:
+        st.caption("Nothing converted yet in this selection.")
 with c4.container(border=True):
     st.markdown("**By file format**")
     st.bar_chart(df.groupby("ext").size().rename("documents"), color="#CD9FA0")

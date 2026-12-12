@@ -77,7 +77,7 @@ Streamlit 1.36 or newer is required (the web app uses `st.navigation`).
 ### 5. Check
 
 ```bash
-python -m unittest discover -s tests -t .      # expect: Ran 131 tests ... OK (skipped=1)
+python -m unittest discover -s tests -t .      # expect: Ran 134 tests ... OK (skipped=1)
 ```
 
 ### 6. Start

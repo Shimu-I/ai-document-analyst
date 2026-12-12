@@ -65,7 +65,7 @@ flowchart TB
 | **FastAPI + Uvicorn** | HTTP API | Typed, automatic `/docs` page |
 | **python-multipart** | File upload in FastAPI | Required by FastAPI for forms |
 | **SQLite** (standard library) | History | One local file, no server |
-| **pytest / unittest** | Tests | 131 tests; no special setup |
+| **pytest / unittest** | Tests | 134 tests; no special setup |
 | **reportlab, pypdf** | Build test PDFs | Make rotated, encrypted and multi-page test files |
 | **matplotlib** | Measured charts | Only for `scripts/make_figures.py` |
 | **Mermaid CLI (mmdc)** | Render diagrams to PNG | Only for the figures in `docs/assets` |

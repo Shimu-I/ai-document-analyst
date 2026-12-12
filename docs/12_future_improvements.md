@@ -34,7 +34,7 @@ quadrantChart
 | 8 | PDF equations to LaTeX | Chat tools could read formulas | Optional free model (for example a local formula recogniser) |
 | 9 | Right-to-left and more OCR languages in tests | Wider coverage | Add samples and language data |
 | 10 | Windows and macOS test runs | Wider coverage | CI matrix |
-| 11 | CI on every push | Keeps the 131 tests honest | GitHub Actions running the test commands |
+| 11 | CI on every push | Keeps the 134 tests honest | GitHub Actions running the test commands |
 | 12 | Drag and drop of files into the desktop window | Faster opening | Optional `tkinterdnd2` |
 | 13 | Package the desktop window as a single program | Run without Python knowledge | PyInstaller |
 | 14 | Measure savings against chatbot readers | Turns a claim into a number | Same file through a chat tool and this tool, count tokens |

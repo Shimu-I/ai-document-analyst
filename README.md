@@ -10,7 +10,7 @@
 
 <p align="center">
   <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-blue">
-  <img alt="Tests 131 passing" src="https://img.shields.io/badge/tests-131%20passing-brightgreen">
+  <img alt="Tests 134 passing" src="https://img.shields.io/badge/tests-134%20passing-brightgreen">
   <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-green">
 </p>
 
@@ -43,7 +43,7 @@ Method: the tool and Microsoft `markitdown` (baseline) convert generated sample 
 | Headings recovered, 3 sample PDFs | 0 of 22 (markitdown) | 22 of 22 |
 | Word recall, scanned PDF | 0% (markitdown has no OCR) | 99.1% |
 | Estimated tokens, 40-record JSON | 1,416 (minified) | 716 |
-| Automated checks | n/a | 131 tests and 49 corner cases pass |
+| Automated checks | n/a | 134 tests and 49 corner cases pass |
 
 Caveats: samples are small and generated, and the rules were tuned on them. Savings against a chatbot's own file reader were not measured.
 
@@ -77,7 +77,7 @@ ai-document-analyst/
 ├── app/            streamlit_app.py, landing.py, ui.py, views/, desktop.py
 ├── api/main.py     FastAPI
 ├── scripts/        evaluate_fidelity.py, corner_cases.py, make_preview.py, run_desktop.sh
-├── tests/          131 tests
+├── tests/          134 tests
 ├── data/samples/   generated documents and expected content
 ├── docs/           16 numbered documents, portfolio case study, deep_dive/, assets/
 └── preview.png, PORTFOLIO.md, CHANGELOG.md, LICENSE
@@ -113,7 +113,7 @@ Each run returns Markdown plus document type, summary, outline, token estimate a
 ## Reproduce Results
 
 ```bash
-python -m unittest discover -s tests -t .      # expected: Ran 131 tests ... OK (skipped depends on installed programs)
+python -m unittest discover -s tests -t .      # expected: Ran 134 tests ... OK (skipped depends on installed programs)
 python scripts/corner_cases.py                 # expected: 49 passed, 0 failed
 python scripts/evaluate_fidelity.py            # fidelity table (markitdown column appears if it is installed)
 ```

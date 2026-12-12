@@ -28,5 +28,6 @@ Each update script (`apply_update_vNN.sh`) contains **everything** from the orig
 | v22 | Hero fills the first screen so the About section no longer shows at the bottom; Streamlit's top padding overridden |
 | v23 | README shows a real screenshot of the new Home page and a Dim rendering (`scripts/make_home_dim.py`); nav links now share one font weight |
 | v24 | Hero height reduced so the "Works with" strip is visible on the first screen and the About section stays below it (tested with the real page's extra top spacing) |
+| v25 | Dashboard page crash fixed ("unexpected EOF while parsing" on a real Streamlit); test guards for the cause; test count 134 |
 
 Versions v1 to v6 were delivered as separate files earlier; this list was written afterwards from the project history.

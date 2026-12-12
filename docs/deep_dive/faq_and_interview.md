@@ -41,7 +41,7 @@ The code is plain Python and should work, but it was only run on Linux. Tesserac
 JSON, YAML, XML, TOML, plain text and source code are already text, so a folder scan skips them. Naming such a file explicitly converts it.
 
 **Where are the tests, and how are they run?**
-`pytest -q` runs the unit tests (131 pass, 1 skipped when FastAPI is missing). `python scripts/corner_cases.py` runs 49 awkward inputs. `python scripts/evaluate_fidelity.py` compares against markitdown. See [testing and reproduction](testing_and_reproduction.md).
+`pytest -q` runs the unit tests (134 pass, 1 skipped when FastAPI is missing). `python scripts/corner_cases.py` runs 49 awkward inputs. `python scripts/evaluate_fidelity.py` compares against markitdown. See [testing and reproduction](testing_and_reproduction.md).
 
 ## Part 2 - Interview and presentation questions
 
@@ -85,7 +85,7 @@ It is free, local and supports many languages. Its weakness (layout and low-qual
 ### Evaluation and honesty
 
 **How was the tool evaluated?**
-Fidelity script on three synthetic PDFs and one DOCX against markitdown (word recall, reading order, heading and table detection), a corner-case script with 49 cases, and 131 unit tests. Token savings were measured on one generated JSON file.
+Fidelity script on three synthetic PDFs and one DOCX against markitdown (word recall, reading order, heading and table detection), a corner-case script with 49 cases, and 134 unit tests. Token savings were measured on one generated JSON file.
 
 **What are the weaknesses of that evaluation?**
 Samples are synthetic and the rules were tuned on them. There is no real-world corpus, no measurement of savings against real chatbot readers, and no user study. These are stated in the documentation rather than hidden.
