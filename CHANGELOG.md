@@ -29,5 +29,9 @@ Each update script (`apply_update_vNN.sh`) contains **everything** from the orig
 | v23 | README shows a real screenshot of the new Home page and a Dim rendering (`scripts/make_home_dim.py`); nav links now share one font weight |
 | v24 | Hero height reduced so the "Works with" strip is visible on the first screen and the About section stays below it (tested with the real page's extra top spacing) |
 | v25 | Dashboard page crash fixed ("unexpected EOF while parsing" on a real Streamlit); test guards for the cause; test count 134 |
+| v26 | Convert page redesigned as a two-column workspace (files and Convert button left, grouped options right, results with summary beside downloads); shared page header with accent bar on all pages |
+| v27 | Output files are named `<original name>-readme-format.md`; small icons (up to 300 px) are skipped instead of using up the picture and OCR limits; repeated pictures are saved once; OCR noise filter (stray letters, Bengali fragments in English diagrams); a description line under each saved picture; 7 new tests (141) |
+| v28 | Dashboard reorganised: one filter row, ten compact tiles in two rows, History table (wrapping file names, no sideways scroll, latest 15 or all) above the charts, charts last in a 2x2 grid |
+| v29 | Smoother page switching: the model-status and GitHub checks run in a background thread (`src/bgcache.py`) instead of blocking the top bar and Home page; heavy modules are loaded once at app start; the old page is no longer faded while the next one loads; 4 new tests (145) |
 
 Versions v1 to v6 were delivered as separate files earlier; this list was written afterwards from the project history.
