@@ -29,9 +29,12 @@ def health() -> dict[str, Any]:
             "max_upload_mb": MAX_UPLOAD_BYTES // (1024 * 1024)}
 
 
+OUTPUT_SUFFIX = "-readme-format"      # report.pdf -> report-readme-format.md
+
+
 def md_filename(filename: str) -> str:
-    stem = re.sub(r"[^\w.\-()\[\] ]+", "_", Path(filename or "document").stem).strip(" ._") or "document"
-    return f"{stem}.md"
+    stem = re.sub(r"[^\w.,&\-()\[\] ]+", "_", Path(filename or "document").stem).strip(" ._") or "document"
+    return f"{stem}{OUTPUT_SUFFIX}.md"
 
 
 def with_summary(markdown: str, analysis: dict[str, Any], filename: str) -> str:

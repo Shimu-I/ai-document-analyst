@@ -14,7 +14,7 @@ class ServiceTests(unittest.TestCase):
     def test_process_result_shape(self):
         r = service.process(sample("report.pdf"), "report.pdf", use_llm=False)
         json.dumps(r)
-        self.assertEqual(r["markdown_filename"], "report.md")
+        self.assertEqual(r["markdown_filename"], "report-readme-format.md")
         self.assertIn("# Quarterly Operations Report", r["markdown"])
         self.assertEqual(r["stats"]["kind"], "pdf")
         self.assertGreater(r["stats"]["estimated_tokens"], 100)
@@ -32,10 +32,10 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(cm.exception.status, 413)
 
     def test_md_filename_is_safe(self):
-        self.assertEqual(service.md_filename("My Report (final).pdf"), "My Report (final).md")
-        self.assertEqual(service.md_filename("../../etc/passwd"), "passwd.md")
-        self.assertEqual(service.md_filename(""), "document.md")
-        self.assertEqual(service.md_filename("a/b\\c:d*e?.pdf"), "b_c_d_e.md")
+        self.assertEqual(service.md_filename("My Report (final).pdf"), "My Report (final)-readme-format.md")
+        self.assertEqual(service.md_filename("../../etc/passwd"), "passwd-readme-format.md")
+        self.assertEqual(service.md_filename(""), "document-readme-format.md")
+        self.assertEqual(service.md_filename("a/b\\c:d*e?.pdf"), "b_c_d_e-readme-format.md")
 
     def test_with_summary_block(self):
         r = service.process(sample("report.pdf"), "report.pdf", use_llm=False)
@@ -48,7 +48,7 @@ class ServiceTests(unittest.TestCase):
         a = service.process(sample("report.pdf"), "report.pdf", use_llm=False)
         b = service.process(sample("report.docx"), "report.docx", use_llm=False)
         z = zipfile.ZipFile(io.BytesIO(service.zip_results([a, b])))
-        self.assertEqual(sorted(z.namelist()), ["report.md", "report_2.md"])
+        self.assertEqual(sorted(z.namelist()), ["report-readme-format.md", "report-readme-format_2.md"])
 
     def test_health(self):
         h = service.health()
@@ -70,7 +70,7 @@ class CliTests(unittest.TestCase):
             (Path(src) / "data.json").write_text("{}")
             code, _ = self.run_cli(src, "-o", dst)
             self.assertEqual(code, 0)
-            self.assertEqual(sorted(p.name for p in Path(dst).iterdir()), ["report.md", "report_pdf.md"])
+            self.assertEqual(sorted(p.name for p in Path(dst).iterdir()), ["report-readme-format.md", "report-readme-format_pdf.md"])
 
     def test_summary_flag_and_stdout(self):
         with tempfile.TemporaryDirectory() as d:
@@ -78,7 +78,7 @@ class CliTests(unittest.TestCase):
             f.write_bytes(sample("paper_latex.pdf"))
             code, _ = self.run_cli(str(f), "--summary")
             self.assertEqual(code, 0)
-            md = (Path(d) / "paper.md").read_text()
+            md = (Path(d) / "paper-readme-format.md").read_text()
             self.assertIn("> **What this is:** Research paper", md)
             code, out = self.run_cli(str(f), "--stdout")
             self.assertIn("## Abstract", out)
@@ -97,7 +97,7 @@ class CliTests(unittest.TestCase):
             f.write_text("# Hello\n\nSome text here.")
             self.run_cli(str(f))
             self.assertEqual(f.read_text(), "# Hello\n\nSome text here.")
-            self.assertTrue((Path(d) / "readme_md.md").exists())
+            self.assertTrue((Path(d) / "readme-readme-format.md").exists())
 
 
 class ApiTests(unittest.TestCase):

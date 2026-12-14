@@ -101,4 +101,4 @@ class Deck:
 
     def suggested_name(self) -> str:
         stem = self.filename.rsplit(".", 1)[0] if self.filename else "slides"
-        return stem + ".md"
+        return stem + "-readme-format.md"

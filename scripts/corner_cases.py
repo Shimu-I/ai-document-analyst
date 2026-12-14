@@ -455,7 +455,7 @@ def _():
         with contextlib.redirect_stdout(io.StringIO()):
             code = cli.main([str(d / "report.csv"), str(d / "report.txt"), "-o", str(out)])
         names = sorted(p.name for p in out.iterdir())
-    return code == 0 and len(names) == 2 and "report.md" in names, str(names)
+    return code == 0 and len(names) == 2 and "report-readme-format.md" in names, str(names)
 
 
 @case("CLI", "exit codes: 0 success, 1 a file failed, 2 nothing to do")

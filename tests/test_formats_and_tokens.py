@@ -212,7 +212,7 @@ class ServiceCliTests(unittest.TestCase):
         r = service.process(text.encode(), "big.txt", max_tokens=1000)
         files = service.output_files(r)
         self.assertGreater(len(files), 2)
-        self.assertEqual(files[0][0], "big_part1.md")
+        self.assertEqual(files[0][0], "big-readme-format_part1.md")
         z = zipfile.ZipFile(io.BytesIO(service.zip_results([r])))
         self.assertEqual(sorted(z.namelist()), sorted(n for n, _ in files))
 
@@ -240,11 +240,11 @@ class ServiceCliTests(unittest.TestCase):
             (d / "s.gsheet").write_text("{}")
             out = d / "out"
             self.assertEqual(cli_main([str(d / "u.json"), "--compact", "-o", str(out)]), 0)
-            self.assertTrue((out / "u.md").exists())
+            self.assertTrue((out / "u-readme-format.md").exists())
             self.assertEqual(cli_main([str(d / "s.gsheet"), "-o", str(out)]), 1)
             (d / "big.txt").write_text("\n\n".join("## S%d\n\n%s" % (i, "lorem ipsum " * 400) for i in range(4)))
             self.assertEqual(cli_main([str(d / "big.txt"), "--max-tokens", "1000", "-o", str(out)]), 0)
-            self.assertTrue((out / "big_part1.md").exists())
+            self.assertTrue((out / "big-readme-format_part1.md").exists())
 
 
 # ----------------------------------------------------------------------------- images (need the tesseract program)
