@@ -99,7 +99,7 @@ Exit codes: `0` all files converted, `1` at least one failed (others are still w
 
 ```text
 $ python -m src.cli data/samples/report.pdf --compact -o out/
-data/samples/report.pdf  ->  out/report.md   [Business report / proposal, 229 words, ~376 tokens]
+data/samples/report.pdf  ->  out/report-readme-format.md   [Business report / proposal, 229 words, ~376 tokens]
 
 $ python -m src.cli data/samples/paper_two_column.pdf --max-tokens 1500 -o out/
 ... -> out/paper_two_column_part1.md   [Research paper, 1,664 words, ~945 tokens]

@@ -41,6 +41,8 @@ mindmap
 | Size | Upload limit 50 MB by default (`MAX_UPLOAD_MB`) | Larger files are refused with code 413 |
 | Text in pictures | OCR on pictures is slower, limited to 60 pictures per document, skips pictures under 90 px and low-confidence results | Photos, charts and icons give no text; slide text may contain OCR errors |
 | OCR letter pairs | Capital "I" and lowercase "l" look alike in many sans-serif fonts, so "AI" can be read as "Al" | Seen on a generated slide title |
+| Picture descriptions | The line under each picture is worked out from pixels (kind, size, main colours, slide), not from understanding the content; it cannot say what a diagram means | Author's alt text is added when the file has it |
+| Icon rule | Any picture of 300 px or less on both sides is treated as an icon and skipped, so a genuinely small figure is lost | Reported as "N small icon(s) were skipped" |
 | Slide headings | A title only slightly larger than its bullets can be read as a bullet | Headings are chosen by relative text height |
 | Model chip | Only checks that the model server answers and lists the model; does not run a test summary | A running server with a broken model still shows Active |
 | Dim mode | Streamlit's own widgets take colours from the theme file, so a few areas may stay light | Cosmetic only; not checked in a real browser |

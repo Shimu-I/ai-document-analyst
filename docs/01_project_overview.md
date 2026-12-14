@@ -94,7 +94,7 @@ flowchart TB
 
 - No words lost and correct reading order on the sample files ([10](10_testing_and_evaluation.md)).
 - Every known loss is reported as a note, never silent.
-- All tests pass (134 tests, 1 skipped) and 49 corner cases behave as documented.
+- All tests pass (145 tests, 1 skipped) and 49 corner cases behave as documented.
 - A new person can install and run the tool from the instructions alone ([07](07_installation_and_setup.md), [09](09_reproducibility_guide.md)).
 
 ## Honesty note

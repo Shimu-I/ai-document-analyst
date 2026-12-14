@@ -157,7 +157,7 @@ AI summary (optional):
 - One function, `process()`, validates the request, converts, classifies, summarises and returns a plain dictionary. The web app, CLI and API all call it.
 - Image bytes travel under the private key `_assets`; `public()` removes it so the rest is JSON-safe.
 - `output_files()` applies the token split; `zip_results()` builds the archive and adds `assets/` files once.
-- The CLI never overwrites within one run: two inputs with the same stem become `report.md` and `report_txt.md`.
+- The CLI never overwrites within one run: two inputs with the same stem become `report-readme-format.md` and `report-readme-format_txt.md`.
 
 ## 11. History (`src/history.py`)
 

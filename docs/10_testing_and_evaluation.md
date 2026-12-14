@@ -4,7 +4,7 @@ Three kinds of checks protect the project:
 
 ```mermaid
 flowchart TB
-    subgraph L1["Unit and integration tests - 134 tests"]
+    subgraph L1["Unit and integration tests - 145 tests"]
         t1["Each converter, analysis, service, CLI, history"]
     end
     subgraph L2["Corner cases - 49 cases"]
@@ -18,7 +18,7 @@ flowchart TB
 
 ## 1. Unit and integration tests
 
-Run: `python -m unittest discover -s tests -t .` or `python -m pytest -q`. Result: **134 tests run, all pass, 1 skipped** (the API test class is skipped when FastAPI or httpx is not installed).
+Run: `python -m unittest discover -s tests -t .` or `python -m pytest -q`. Result: **145 tests run, all pass, 1 skipped** (the API test class is skipped when FastAPI or httpx is not installed).
 
 | File | Tests | What it covers |
 |---|---:|---|
@@ -29,6 +29,8 @@ Run: `python -m unittest discover -s tests -t .` or `python -m pytest -q`. Resul
 | `test_formats_and_tokens.py` | 43 | Images (OCR, dark, transparent), JSON, YAML, TOML, XML, HTML, notebooks, code, Google files, compact mode, splitting, token estimate, service, CLI |
 | `test_service_cli.py` | 6 | Service error codes, zip, CLI exit codes, API (skipped without FastAPI) |
 | `test_app_pages.py` | 3 | Page scripts avoid forms that Streamlit cannot read statement by statement (backslash continuation, bare conditional statements) |
+| `test_picture_cleanup.py` | 7 | Icons skipped, repeated pictures saved once, OCR noise filter, picture descriptions, output file name |
+| `test_bgcache.py` | 4 | A slow status check never blocks; old value served while refreshing; errors keep the default |
 | `test_desktop_smoke.py` | 3 | Desktop window code run against a stand-in for Tkinter: loading, linked clicks, editing, theme, saving, errors |
 | `test_picture_ocr.py` | 28 | Text from pictures in PPTX, DOCX and PDF (off by default, icons skipped, image link kept), project status chip rules, preview blocks, upload checks, model status, document list, contents, links, diagrams and search, slide reading (English and Bengali), desktop state and geometry |
 | `test_assets_and_history.py` | 11 | PDF figures and equations as images, Word equations to LaTeX, Word and PowerPoint pictures, zip with `assets/`, CLI `--images`, history database, summary ignores image links |
