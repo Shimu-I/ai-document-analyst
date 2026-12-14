@@ -92,6 +92,7 @@ Dependencies point one way. The converters do not know about analysis. The front
 | `src/desktop_model.py` | 104 | Desktop state: edits, text-to-slide links, geometry |
 | `app/desktop.py` | 370 | Desktop window (Tkinter) |
 | `src/history.py` | 110 | SQLite record of conversions |
+| `src/bgcache.py` | 50 | `BackgroundValue`: network status checks refreshed in a background thread, so pages never wait |
 | `src/cli.py` | 121 | Command line |
 | `api/main.py` | 82 | FastAPI endpoints |
 | `app/streamlit_app.py`, `app/ui.py`, `app/views/*` | 29, 123, 444 | Web app: entry, look, four pages |

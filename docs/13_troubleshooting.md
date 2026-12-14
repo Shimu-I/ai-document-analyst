@@ -19,6 +19,9 @@ flowchart TD
 |---|---|---|
 | `python: command not found` | Ubuntu provides `python3` only | Use `python3` outside a virtual environment; inside an activated one `python` works |
 | `error: externally-managed-environment` | `pip install` outside a venv | `python3 -m venv .venv && source .venv/bin/activate`, then `pip install -r requirements.txt` |
+| "N picture(s) omitted" or "not read (limit of 60)" in a deck full of small icons | Older versions counted icons against the limits | Update to v27 or newer: icons up to 300 px are skipped and reported separately |
+| Stray letters or Bengali characters in quoted picture text | OCR reads photos and diagram shapes as characters | v27 filters most of them; text from a photo should be ignored, and `--lang eng` avoids Bengali guesses |
+| Pages pause for a moment when switching | A slow network status check | v29 runs these in the background; set `LLM_MODEL` only if a model server is running |
 | `ensurepip is not available` | `python3-venv` missing | `sudo apt install python3-venv` |
 | `source: .venv/bin/activate: No such file` | Venv not created or wrong folder | Run `python3 -m venv .venv` in the project folder |
 | `ModuleNotFoundError: No module named 'src'` | Wrong folder, or run as a file | `cd` to the project root; use `python -m src.cli ...` |

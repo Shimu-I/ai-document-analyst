@@ -28,6 +28,8 @@ The picture above is real tool output: a generated slide picture on the left, th
 
 - **Many formats, one result:** PDF, DOCX, XLSX, PPTX, CSV, images, JSON, YAML, TOML, XML, HTML, notebooks and code.
 - **Slides saved as pictures:** OCR text keeps bullets, nesting and headings; English and Bengali (`--lang auto`).
+- **Pictures in decks, cleaned up:** icons up to 300 px are skipped, repeated pictures are saved once, OCR noise (stray letters, Bengali fragments in English diagrams) is dropped, and each saved picture gets a one-line description made from its pixels.
+- **Output named after the source:** `Scrum deck.pptx` becomes `Scrum deck-readme-format.md`, so the result never overwrites the source.
 - **PDF layout recovery:** headings from font size, two-column reading order, tables, header and footer removal, OCR for scans.
 - **Token tools:** compact mode, splitting by token budget, token estimate.
 - **Four interfaces over one service layer:** Streamlit web app, Tkinter desktop window (slide beside its text, linked), CLI, FastAPI.
@@ -102,7 +104,7 @@ Optional: `tesseract-ocr-ben` (Bengali), `python3-tk` (desktop window), `libreof
 ```bash
 streamlit run app/streamlit_app.py                    # web app at http://localhost:8501
 bash scripts/run_desktop.sh                           # desktop window
-python -m src.cli report.pdf --compact -o markdown/   # convert one file
+python -m src.cli report.pdf --compact -o markdown/   # convert one file (writes report-readme-format.md)
 python -m src.cli deck.pptx --pictures-ocr -o out/    # read text inside slide pictures
 python -m src.cli scan.png --stdout --lang auto       # OCR to the terminal
 uvicorn api.main:app                                  # API docs at http://localhost:8000/docs

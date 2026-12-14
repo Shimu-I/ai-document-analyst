@@ -51,7 +51,9 @@ mindmap
 | Input | Old Office files (`.doc .xls .ppt .odt .ods .odp .rtf`) | Needs LibreOffice installed |
 | Input | Google shortcut files (`.gsheet` and similar) | Cannot be read; the tool explains how to export |
 | Output | Markdown (`.md`) | One file, or numbered parts |
-| Output | Image files in `assets/` | Figures, diagrams, equations, pictures |
+| Output | Image files in `assets/` | Figures, diagrams, equations, pictures; icons up to 300 px are skipped and repeated pictures saved once |
+| Output | Picture description line | One italic sentence under each saved picture: kind, size, main colours, slide (made from pixels, not from meaning) |
+| Output | File name | `<original name>-readme-format.md` |
 | Output | `.zip` | Several files, split parts, or `.md` plus images |
 | Analysis | Document type | Research paper, report, contract, resume, invoice, meeting notes and more |
 | Analysis | Summary and key points | Extractive by default; optional AI summary with a safety check |

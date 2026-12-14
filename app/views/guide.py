@@ -19,6 +19,7 @@ with tab_opts:
 | Mark page breaks | Adds a comment before each PDF page | Finding which page a passage came from |
 | Keep repeated headers and footers | Stops the removal of lines repeated on every page | A header that carries real information |
 | Force OCR | Reads PDF pages as pictures | Garbled text layer |
+| Output file name | The original name plus `-readme-format`, for example `deck-readme-format.md` | Never overwrites the source |
 | OCR language | `auto` (default) reads English and, when installed, Bengali; or codes such as `eng+ben` | Non-English documents |
 """)
 

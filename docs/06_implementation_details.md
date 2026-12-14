@@ -90,6 +90,17 @@ Inline equations become `$...$`, display equations `$$...$$`.
 | Confidence | Mean word confidence; a note names words below 60 | Tells where to check |
 | Frames | At most 20 frames of a GIF or TIFF | Keeps time bounded |
 
+### 5a. Pictures inside decks and documents (`src/convert/assets.py`, `picture_ocr.py`, `office.py`)
+
+| Step | Rule | Why |
+|---|---|---|
+| Icon test | A picture no larger than 300 px on both sides is an icon (`is_icon`). It is neither saved nor read; the notes say "N small icon(s) were skipped" | A 256 px icon never holds readable text, and 79 of them in one deck used up the 80-picture and 60-OCR limits |
+| Repeated pictures | PPTX pictures are matched by MD5 of their bytes; a repeat reuses the saved file and the same lines | A logo on every slide would otherwise be saved many times |
+| OCR noise filter (`clean_words`) | Drop words at or below confidence 30, one-character words (except digits and a confident "a", "A", "I"), two-character words under 80, three-character words under 60, and words with under 60% letters. When at least 60% of the remaining words are Latin, drop Bengali words under 80 | Photos, jersey prints and diagram shapes were read as stray letters and Bengali fragments. Combining marks count as letters, so real Bengali words survive |
+| Picture description (`describe_picture`) | One sentence from the pixels: kind (photo, screenshot with text, or flat-colour diagram, from the share of distinct colours), size, two main colours, slide number and title; the author's own alt text is added when present | Gives a text-only reader a hint about the picture. It cannot say what a diagram means |
+
+The description is printed in italics under the image link: `*Picture description (made automatically from the pixels): ...*`. It is only added for pictures that are saved (images on).
+
 ## 6. Data files (`src/convert/structured.py`)
 
 - A list of at least 2 records is a table when the keys overlap by at least 50% and there are at most 30 columns. Each key is written once instead of once per record. This is where most tokens are saved.
@@ -157,6 +168,7 @@ AI summary (optional):
 - One function, `process()`, validates the request, converts, classifies, summarises and returns a plain dictionary. The web app, CLI and API all call it.
 - Image bytes travel under the private key `_assets`; `public()` removes it so the rest is JSON-safe.
 - `output_files()` applies the token split; `zip_results()` builds the archive and adds `assets/` files once.
+- `md_filename()` keeps the original name and adds `-readme-format`: `Scrum, Kanban & Scrumban.pptx` becomes `Scrum, Kanban & Scrumban-readme-format.md`. Parts are `<name>-readme-format_part1.md` and so on. Characters other than letters, digits, spaces and `. , & - ( ) [ ]` become `_`.
 - The CLI never overwrites within one run: two inputs with the same stem become `report-readme-format.md` and `report-readme-format_txt.md`.
 
 ## 11. History (`src/history.py`)
@@ -164,6 +176,10 @@ AI summary (optional):
 - SQLite file `~/.ai_document_analyst/history.db` (or `HISTORY_DB`).
 - One row per conversion: time, file name, format, type, size, pages, words, tokens, tables, figures, equations, notes count, seconds, success flag, error text.
 - Document text is never stored. A test checks that a secret sentence does not appear in the file.
+
+## 11a. Slow status checks (`src/bgcache.py`)
+
+The top bar chip (is the model running?) and the Home footer (last GitHub push) need the network. `BackgroundValue` runs such a check in a daemon thread and answers at once from the last result: the first call waits at most 0.4 s, then returns a placeholder; after the time-to-live (2 minutes for the model, 15 minutes for GitHub) the old value is served while a new one is fetched. A page therefore never waits for the network.
 
 ## 12. Design decisions
 

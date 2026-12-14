@@ -33,5 +33,6 @@ Each update script (`apply_update_vNN.sh`) contains **everything** from the orig
 | v27 | Output files are named `<original name>-readme-format.md`; small icons (up to 300 px) are skipped instead of using up the picture and OCR limits; repeated pictures are saved once; OCR noise filter (stray letters, Bengali fragments in English diagrams); a description line under each saved picture; 7 new tests (141) |
 | v28 | Dashboard reorganised: one filter row, ten compact tiles in two rows, History table (wrapping file names, no sideways scroll, latest 15 or all) above the charts, charts last in a 2x2 grid |
 | v29 | Smoother page switching: the model-status and GitHub checks run in a background thread (`src/bgcache.py`) instead of blocking the top bar and Home page; heavy modules are loaded once at app start; the old page is no longer faded while the next one loads; 4 new tests (145) |
+| v30 | Documentation brought up to date: file name, picture rules and descriptions, background checks, new Convert and Dashboard layouts (README, docs 02, 04, 06, 08, 13, Guide page) |
 
 Versions v1 to v6 were delivered as separate files earlier; this list was written afterwards from the project history.

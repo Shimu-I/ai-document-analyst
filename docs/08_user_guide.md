@@ -50,8 +50,14 @@ The top bar has five pages, a small **model chip** and a **Dim / Light** switch.
 | Advanced: use an AI model for the summary | off | Needs a configured model |
 
 3. Press **Convert**. A progress bar runs; each file gets a card.
+
+On a wide screen the page is a two-column workspace: **Files** (with the Convert button) on the left, **Options** on the right, grouped under *Output* and *Save tokens* with *Advanced* folded away. Results appear below.
 4. Read the card: type, summary, metrics, notes.
 5. Download: **Download .md**, or **.md + images (.zip)** when images were saved. For several files there is one **Download everything (.zip)**.
+
+**Output name.** The file keeps the original name and adds `-readme-format`: `Scrum deck.pptx` gives `Scrum deck-readme-format.md`. Split parts are `...-readme-format_part1.md`, `..._part2.md`.
+
+**Pictures in slides and documents.** Small icons (300 px or less) are skipped; the notes say how many. A picture that appears several times is saved once. Under each saved picture an italic line describes it (kind, size, main colours, slide). The description comes from the pixels only, so it does not explain what a diagram means; the author's own alt text is added when the file has it. The text read from the picture follows as quoted lines.
 
 **Preview of picture text.** Text read from a picture is shown as text only (bullets and indentation kept), without repeating the image. The switch **Show original pictures beside the text** (above the preview) puts each original picture next to its text. Pictures that have no text of their own, such as diagrams and equations, are always shown.
 
@@ -69,7 +75,7 @@ The top bar has five pages, a small **model chip** and a **Dim / Light** switch.
 
 ### Dashboard page
 
-Filters: period, document type, status. Totals: documents, processing time, words, tokens, success rate, average time, data size, tables, figures, equations. Charts: documents and time per day, by type and by format. Table of every conversion. **Export CSV** and **Clear history** are at the bottom.
+From top to bottom: one row of filters (period, document type, status); ten tiles in two rows (documents, success rate, processing time, average time, data processed, words, tokens, tables, figures, equations); **History**, a table with wrapping file names, showing the latest 15 conversions or all of them with *Show all rows*, and **Export CSV** beside it; **Clear history** (folded); and last, four charts (documents and time per day, by type, by format). A failed conversion shows its error under the file name.
 
 ## 2. Command line
 
