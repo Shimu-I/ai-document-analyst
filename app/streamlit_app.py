@@ -15,8 +15,18 @@ import streamlit as st  # noqa: E402
 
 import ui  # noqa: E402
 
+@st.cache_resource(show_spinner=False)
+def _warm() -> bool:
+    """Import the heavy modules once, when the app first opens, so the first visit to each page is not slow."""
+    import pandas  # noqa: F401
+    from src import history, precheck, service  # noqa: F401
+    import landing  # noqa: F401
+    return True
+
+
 st.set_page_config(page_title="Document Analyst", page_icon="📄", layout="wide", initial_sidebar_state="collapsed")
 ui.inject_css()
+_warm()
 
 pages = [
     st.Page("views/home.py", title="Home", icon="🏠", default=True),

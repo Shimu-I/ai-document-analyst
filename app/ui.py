@@ -5,6 +5,8 @@ import re
 
 import streamlit as st
 
+from src.bgcache import BackgroundValue
+
 CSS = """
 <style>
 /* palette: Concrete #525871 · Warm Steel #857C91 · Rosewood #CD9FA0 · Peaches & Cream #F2C1A3 · Dawn #F8CCAA */
@@ -34,6 +36,30 @@ p, li { line-height: 1.65; }
 .stButton > button[kind="primary"]:hover { background: var(--solid-hover); border-color: var(--solid-hover); color: var(--on-solid); }
 [data-testid="stFileUploaderDropzone"] { border-radius: 10px; background: var(--drop); border: 1.5px dashed var(--steel); }
 [data-testid="stTabs"] button p { font-size: .98rem; }
+/* no fading of the old page while the next one loads (Streamlit dims stale elements, which looks like a flicker) */
+[data-stale="true"], [data-testid="stAppViewContainer"] [data-stale="true"] { opacity: 1 !important; transition: none !important; }
+/* page header and card sections */
+.pagehead { border-left: 5px solid var(--rose); padding: .1rem 0 .1rem .9rem; margin: .2rem 0 1.1rem; }
+.pagehead h1 { margin: 0; font-size: 2rem; font-weight: 700; color: var(--concrete); line-height: 1.2; }
+.pagehead p { margin: .2rem 0 0; color: var(--muted); font-size: 1.02rem; }
+.sect { font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+        margin: .9rem 0 .25rem; padding-bottom: .25rem; border-bottom: 1px solid var(--line); }
+[data-testid="stVerticalBlockBorderWrapper"] h3 { margin-top: 0; }
+/* dashboard: compact tiles and a wrapping history table */
+.kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: .6rem; margin: .2rem 0 1rem; }
+@media (min-width: 900px) { .kpis { grid-template-columns: repeat(5, 1fr); } }
+.kpi { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: .55rem .8rem; }
+.kpi span { display: block; font-size: .78rem; color: var(--muted); font-weight: 600; letter-spacing: .02em; }
+.kpi b { display: block; font-size: 1.35rem; color: var(--concrete); line-height: 1.3; font-weight: 700; }
+.htable-wrap { border: 1px solid var(--line); border-radius: 12px; background: var(--card); overflow: hidden; }
+.htable { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: .93rem; }
+.htable th { text-align: left; font-size: .76rem; text-transform: uppercase; letter-spacing: .05em; color: var(--concrete);
+             padding: .55rem .6rem; border-bottom: 1px solid var(--line); background: rgba(82,88,113,.12); }
+.htable td { padding: .5rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; word-break: break-word; }
+.htable tr:last-child td { border-bottom: 0; }
+.htable td.num, .htable th.num { text-align: right; }
+.htable .err { display: block; color: #B04A4A; font-size: .84rem; margin-top: .15rem; }
+.htable .ok { color: #3F7D58; font-weight: 600; } .htable .bad { color: #B04A4A; font-weight: 600; }
 /* top bar */
 .brand { font-size: 1.05rem; font-weight: 650; color: var(--concrete); }
 .brand span { display:inline-block; width:.8rem; height:.8rem; border-radius:3px; margin-right:.5rem;
@@ -147,6 +173,8 @@ h1, h2, h3, h4 { color: #F8CCAA !important; }
 [data-testid="stTabs"] button p { color: var(--ink); }
 [data-testid="stMetricValue"] { color:#F8CCAA; }
 code { background: rgba(0,0,0,.25) !important; color:#F3DCD0 !important; }
+.htable th { background: rgba(242,193,163,.10); }
+.htable .err, .htable .bad { color: #F0A0A0; } .htable .ok { color: #8FD3A8; }
 </style>
 """
 
@@ -164,10 +192,31 @@ def inject_css() -> None:
         st.markdown(DIM_CSS, unsafe_allow_html=True)
 
 
-@st.cache_data(ttl=60, show_spinner=False)
-def _status() -> dict:
+def _model_status() -> dict:
     from src.model_status import model_status
     return model_status()
+
+
+_STATUS = BackgroundValue(_model_status, ttl=120, default={"label": "AI model · checking", "level": "none",
+                                                           "detail": "checking whether a model is running"})
+
+
+def _status() -> dict:
+    """Answered at once from the last check; the network check runs in a background thread."""
+    return _STATUS.get()
+
+
+def _repo_status() -> dict:
+    from src.project_status import repo_status
+    return repo_status()
+
+
+_REPO = BackgroundValue(_repo_status, ttl=900, default={"label": "", "detail": ""}, first_wait=0.3)
+
+
+def repo_activity() -> dict:
+    """GitHub activity, answered at once from the last check (never waits on the network)."""
+    return _REPO.get()
 
 
 def status_chip() -> str:
@@ -199,9 +248,8 @@ def topbar(current: str) -> None:
 
 
 def page_title(title: str, subtitle: str = "") -> None:
-    st.title(title)
-    if subtitle:
-        st.caption(subtitle)
+    sub = f"<p>{subtitle}</p>" if subtitle else ""
+    st.markdown(f'<div class="pagehead"><h1>{title}</h1>{sub}</div>', unsafe_allow_html=True)
 
 
 def chips(items) -> None:

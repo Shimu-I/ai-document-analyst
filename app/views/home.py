@@ -99,10 +99,9 @@ with st.expander("Known limitations"):
 """)
 
 import os
-from src.project_status import repo_status
 repo = os.getenv("GITHUB_REPO", "").strip()
 gh = f"https://github.com/{repo}" if repo and "<" not in repo and repo.count("/") == 1 else ""
-_ps = repo_status() if repo else {"label": "", "detail": ""}
+_ps = ui.repo_activity() if repo else {"label": "", "detail": ""}
 st.markdown('<div class="foot"><b>Document Analyst</b> · open source (MIT) · runs locally · token numbers are estimates<br>'
             + ("" if not gh else f'<a class="navlink" target="_blank" href="{gh}">GitHub repository</a> ')
             + ('<a class="navlink" target="_blank" href="' + (gh + "/tree/main/docs" if gh else "#") + '">Documentation</a> ' if gh else
