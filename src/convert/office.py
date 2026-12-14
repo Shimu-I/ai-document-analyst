@@ -2,12 +2,13 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 import io
 import re
 import time
 from datetime import date, datetime, time as dtime
 
-from .assets import AssetStore, alt_text
+from .assets import AssetStore, alt_text, describe_picture, is_icon
 from .picture_ocr import PictureOCR, quote
 from .base import ConversionError, ConvertedDocument, clean_chars, md_table, tidy
 from .omml import omml_to_latex
@@ -407,7 +408,8 @@ def convert_pptx(data: bytes, filename: str = "slides.pptx", store: AssetStore |
         raise ConversionError(f"could not open PPTX: {e}") from e
     blocks: list[str] = []
     warnings: list[str] = []
-    n_tables = images = 0
+    n_tables = images = icons = 0
+    seen_pics: dict[str, list[str]] = {}
     deck_title: str | None = None
     for no, slide in enumerate(prs.slides, 1):
         title_shape = slide.shapes.title
@@ -420,26 +422,41 @@ def convert_pptx(data: bytes, filename: str = "slides.pptx", store: AssetStore |
             if title_shape is not None and sh.shape_id == title_shape.shape_id:
                 continue
             if sh.shape_type == MSO_SHAPE_TYPE.PICTURE:
-                saved = False
                 try:
                     blob, ext = sh.image.blob, (sh.image.ext or "").lower()
                 except Exception:
                     blob, ext = None, ""
+                if blob and is_icon(blob):
+                    icons += 1                    # decorative: not saved, not read, not reported as lost
+                    continue
+                digest = hashlib.md5(blob).hexdigest() if blob else ""
+                if digest in seen_pics:           # same picture again (repeated logo, copied slide)
+                    blocks.extend(seen_pics[digest])
+                    continue
+                pic_blocks: list[str] = []
+                saved = False
+                txt = ""
+                if pocr is not None and blob and ext in ("png", "jpg", "jpeg", "gif", "bmp", "tiff", "tif"):
+                    txt = pocr.read(blob)
                 if store is not None and blob and ext in ("png", "jpg", "jpeg", "gif"):
                     path = store.add("img", blob, ext, tag=f"s{no}_")
                     if path:
                         descr = sh._element.xpath(".//p:cNvPr/@descr")
-                        blocks.append(f"![Picture {store.count('img')}"
-                                      f"{': ' + alt_text(descr[0]) if descr and not re.search(r'\.(png|jpe?g|gif)$', descr[0], re.I) else ''}]({path})")
+                        author = descr[0] if descr and not re.search(r"\.(png|jpe?g|gif)$", descr[0], re.I) else ""
+                        pic_blocks.append(f"![Picture {store.count('img')}"
+                                          f"{': ' + alt_text(author) if author else ''}]({path})")
+                        where = f"slide {no}" + (f", \"{alt_text(title, 60)}\"" if title else "")
+                        desc = describe_picture(blob, where, author, has_text=bool(txt))
+                        if desc:
+                            pic_blocks.append("*Picture description (made automatically from the pixels): " + desc + "*")
                         saved = True
-                read = False
-                if pocr is not None and blob and ext in ("png", "jpg", "jpeg", "gif", "bmp", "tiff", "tif"):
-                    txt = pocr.read(blob)
-                    if txt:
-                        blocks.append(quote(txt))
-                        read = True
-                if not saved and not read:
+                if txt:
+                    pic_blocks.append(quote(txt))
+                if not saved and not txt:
                     images += 1
+                blocks.extend(pic_blocks)
+                if digest:
+                    seen_pics[digest] = pic_blocks
                 continue
             if getattr(sh, "has_chart", False) and sh.has_chart:
                 md = _chart_md(sh.chart)
@@ -481,6 +498,8 @@ def convert_pptx(data: bytes, filename: str = "slides.pptx", store: AssetStore |
                                                            if store is not None else
                                                            "no readable text" if pocr is not None else
                                                            "only text is converted"))
+    if icons:
+        warnings.append(f"{icons} small icon(s) were skipped (decorative pictures up to 300 px)")
     if pocr is not None:
         warnings.extend(pocr.note())
     md = tidy("\n\n".join(blocks))

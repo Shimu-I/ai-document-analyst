@@ -25,6 +25,74 @@ def alt_text(text: str, limit: int = 160) -> str:
     return t if len(t) <= limit else t[: limit - 1].rstrip() + "…"
 
 
+ICON_SIDE = 300          # pictures no larger than this on both sides are icons, bullets or logos
+
+
+def is_icon(data: bytes) -> bool:
+    """True for a small decorative picture. Icons are neither saved nor read with OCR: a 256 px icon
+    produces no useful text, only invented characters."""
+    try:
+        from PIL import Image
+        with Image.open(io.BytesIO(data)) as im:
+            return max(im.size) <= ICON_SIDE
+    except Exception:
+        return False
+
+
+_COLOURS = {"white": (255, 255, 255), "black": (20, 20, 20), "grey": (128, 128, 128), "red": (200, 40, 40),
+            "orange": (240, 140, 30), "yellow": (240, 210, 50), "green": (60, 160, 70), "teal": (30, 150, 150),
+            "blue": (50, 100, 200), "purple": (130, 70, 170), "pink": (230, 130, 170), "brown": (130, 85, 50)}
+
+
+def _colour_name(rgb) -> str:
+    return min(_COLOURS, key=lambda n: sum((a - b) ** 2 for a, b in zip(_COLOURS[n], rgb)))
+
+
+def describe_picture(data: bytes, where: str = "", author_alt: str = "", has_text: bool = False) -> str:
+    """One plain sentence about a picture, worked out from the pixels (no AI model).
+
+    It names the kind (flat-colour diagram or chart, screenshot, photo), size, main colours and
+    where it sits. It cannot say what the picture means; the author's own alt text is added when present.
+    """
+    try:
+        from PIL import Image
+        with Image.open(io.BytesIO(data)) as im:
+            w, h = im.size
+            small = im.convert("RGB").resize((96, max(1, round(96 * h / w))) if w >= h else (max(1, round(96 * w / h)), 96))
+        px = list(small.getdata())
+    except Exception:
+        return ""
+    quant = {}
+    for r, g, b in px:
+        k = (r >> 4, g >> 4, b >> 4)
+        quant[k] = quant.get(k, 0) + 1
+    rich = len(quant) / len(px)
+    if rich > 0.08:
+        kind = "photo or detailed picture"
+    elif has_text and rich > 0.055:
+        kind = "screenshot or slide image with text"
+    else:
+        kind = "diagram, chart or illustration with flat colours"
+    names: dict[str, int] = {}
+    for k, n in quant.items():
+        nm = _colour_name(tuple(v * 16 + 8 for v in k))
+        names[nm] = names.get(nm, 0) + n
+    names.pop("white", None)
+    main = [n for n, _ in sorted(names.items(), key=lambda t: -t[1])[:2]]
+    shape = "wide banner" if w / h > 3 else "tall picture" if h / w > 1.6 else ""
+    bits = [f"{kind}{' (' + shape + ')' if shape else ''}, {w}×{h} px"]
+    if main:
+        bits.append("mainly " + " and ".join(main))
+    if where:
+        bits.append(where)
+    out = "; ".join(bits)
+    if author_alt:
+        out += f". Author's description: {alt_text(author_alt, 200)}"
+    if has_text:
+        out += ". The text read from it is quoted below"
+    return out + "."
+
+
 def png_bytes(img) -> bytes:
     """PIL image -> PNG bytes, scaled down when very wide."""
     if img.width > MAX_WIDTH:
