@@ -74,7 +74,8 @@ class PptxTests(unittest.TestCase):
         self.assertIn("> **Notes:** Mention the pilot results here.", t)
         self.assertIn("| Email | 2000 |", t)
         self.assertIn("| Feb | 340 |", t)                          # chart data is exported as a table
-        self.assertEqual(d.images_omitted, 1)
+        self.assertEqual(d.images_omitted, 0)                        # the sample's picture is a small icon
+        self.assertTrue(any("small icon" in w for w in d.warnings))
 
 
 class TextTests(unittest.TestCase):

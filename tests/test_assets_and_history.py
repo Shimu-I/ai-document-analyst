@@ -93,10 +93,10 @@ class Omml(unittest.TestCase):
 
 
 class DocxAndPptx(unittest.TestCase):
-    def _picture(self):
+    def _picture(self, size=(120, 60)):
         from PIL import Image
         b = io.BytesIO()
-        Image.new("RGB", (120, 60), "red").save(b, "PNG")
+        Image.new("RGB", size, "red").save(b, "PNG")
         b.seek(0)
         return b
 
@@ -125,11 +125,15 @@ class DocxAndPptx(unittest.TestCase):
         prs = Presentation()
         s = prs.slides.add_slide(prs.slide_layouts[5])
         s.shapes.title.text = "Deck"
-        s.shapes.add_picture(self._picture(), Inches(1), Inches(2), width=Inches(2))
+        s.shapes.add_picture(self._picture((480, 320)), Inches(1), Inches(2), width=Inches(2))
+        s.shapes.add_picture(self._picture((64, 64)), Inches(5), Inches(2), width=Inches(0.5))     # an icon
         buf = io.BytesIO(); prs.save(buf)
         out = convert(buf.getvalue(), "d.pptx", assets=True)
-        self.assertEqual(out.figures, 1)
+        self.assertEqual(out.figures, 1)                         # the icon is not saved
         self.assertIn("(assets/d_s1_img1.png)", out.markdown)
+        self.assertIn("Picture description", out.markdown)       # a line about the picture under it
+        self.assertIn("480×320 px", out.markdown)
+        self.assertTrue(any("1 small icon" in w for w in out.warnings))
 
 
 @unittest.skipUnless(_font_path(), "needs matplotlib's DejaVu font")
@@ -141,7 +145,7 @@ class ServiceCliAssets(unittest.TestCase):
         import json
         json.dumps(service.public(r))                            # no bytes left
         names = zipfile.ZipFile(io.BytesIO(service.zip_results([r]))).namelist()
-        self.assertIn("m.md", names)
+        self.assertIn("m-readme-format.md", names)
         self.assertEqual(sum(n.startswith("assets/") for n in names), 2)
 
     def test_cli_images_flag(self):
@@ -151,7 +155,7 @@ class ServiceCliAssets(unittest.TestCase):
             out = Path(d) / "out"
             self.assertEqual(cli_main([str(src), "--images", "-o", str(out)]), 0)
             self.assertEqual(len(list((out / "assets").glob("*.png"))), 2)
-            self.assertIn("assets/", (out / "m.md").read_text())
+            self.assertIn("assets/", (out / "m-readme-format.md").read_text())
 
 
 class History(unittest.TestCase):

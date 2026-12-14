@@ -55,14 +55,14 @@ class PictureOcrTests(unittest.TestCase):
     def test_pptx_off_by_default_omits_pictures(self):
         d = convert(picture_deck(), "deck.pptx")
         self.assertNotIn("Metaphors", d.markdown)
-        self.assertEqual(d.images_omitted, 2)
+        self.assertEqual(d.images_omitted, 1)                        # the 40 px icon is skipped, not counted as lost
 
     def test_pptx_picture_text_is_read(self):
         d = convert(picture_deck(), "deck.pptx", ocr_pictures=True)
         self.assertIn("Metaphors are good idea", d.markdown)
         self.assertIn("business needs", d.markdown)
         self.assertIn("> ", d.markdown)                              # quoted, apart from real text
-        self.assertEqual(d.images_omitted, 1)                        # the 40 px icon has no text and is not read
+        self.assertEqual(d.images_omitted, 0)                        # the 40 px icon is skipped as decorative
         self.assertTrue(any("OCR" in w for w in d.warnings))
 
     def test_pptx_text_and_image_link_together(self):
@@ -383,7 +383,7 @@ class DeckModelTests(unittest.TestCase):
         self.assertIn("- Uno", md)
         self.assertIn("_(no text)_", md)                              # empty slide is still listed
         self.assertGreater(d.tokens(), 0)
-        self.assertEqual(d.suggested_name(), "talk.md")
+        self.assertEqual(d.suggested_name(), "talk-readme-format.md")
 
     def test_geometry(self):
         from src.desktop_model import fit, to_canvas
