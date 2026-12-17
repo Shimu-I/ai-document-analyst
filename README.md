@@ -10,7 +10,7 @@
 
 <p align="center">
   <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-blue">
-  <img alt="Tests 145 passing" src="https://img.shields.io/badge/tests-145%20passing-brightgreen">
+  <img alt="Tests 179 passing" src="https://img.shields.io/badge/tests-179%20passing-brightgreen">
   <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-green">
 </p>
 
@@ -29,6 +29,10 @@ The picture above is real tool output: a generated slide picture on the left, th
 - **Many formats, one result:** PDF, DOCX, XLSX, PPTX, CSV, images, JSON, YAML, TOML, XML, HTML, notebooks and code.
 - **Slides saved as pictures:** OCR text keeps bullets, nesting and headings; English and Bengali (`--lang auto`).
 - **Pictures in decks, cleaned up:** icons up to 300 px are skipped, repeated pictures are saved once, OCR noise (stray letters, Bengali fragments in English diagrams) is dropped, and each saved picture gets a one-line description made from its pixels.
+- **Choose what to save:** an optional page or slide range before converting, and a *Select & save* tab that lists the sections with token counts, by section or by page number typed freely (for any document, not only papers), so only the parts needed are saved; for a paper the References are left out of the suggestion.
+- **Open any past result:** every conversion can be reopened from the Dashboard history on its own Result page, with large section buttons (Preview, Side by side, Select & save, Markdown, Outline, Images).
+- **Check against the original:** a side-by-side view with the Markdown on the left and the original file as it looks on the right (page or slide picture), with missing and added words marked and a coverage figure, so a lost or changed word shows at once.
+- **With or without pictures:** one conversion gives `name-readme-format.md` (pictures linked) and a no-pictures version that keeps every description.
 - **Output named after the source:** `Scrum deck.pptx` becomes `Scrum deck-readme-format.md`, so the result never overwrites the source.
 - **PDF layout recovery:** headings from font size, two-column reading order, tables, header and footer removal, OCR for scans.
 - **Token tools:** compact mode, splitting by token budget, token estimate.
@@ -45,7 +49,7 @@ Method: the tool and Microsoft `markitdown` (baseline) convert generated sample 
 | Headings recovered, 3 sample PDFs | 0 of 22 (markitdown) | 22 of 22 |
 | Word recall, scanned PDF | 0% (markitdown has no OCR) | 99.1% |
 | Estimated tokens, 40-record JSON | 1,416 (minified) | 716 |
-| Automated checks | n/a | 145 tests and 49 corner cases pass |
+| Automated checks | n/a | 179 tests and 49 corner cases pass |
 
 Caveats: samples are small and generated, and the rules were tuned on them. Savings against a chatbot's own file reader were not measured.
 
@@ -79,7 +83,7 @@ ai-document-analyst/
 ├── app/            streamlit_app.py, landing.py, ui.py, views/, desktop.py
 ├── api/main.py     FastAPI
 ├── scripts/        evaluate_fidelity.py, corner_cases.py, make_preview.py, run_desktop.sh
-├── tests/          145 tests
+├── tests/          179 tests
 ├── data/samples/   generated documents and expected content
 ├── docs/           16 numbered documents, portfolio case study, deep_dive/, assets/
 └── preview.png, PORTFOLIO.md, CHANGELOG.md, LICENSE
@@ -115,7 +119,7 @@ Each run returns Markdown plus document type, summary, outline, token estimate a
 ## Reproduce Results
 
 ```bash
-python -m unittest discover -s tests -t .      # expected: Ran 145 tests ... OK (skipped depends on installed programs)
+python -m unittest discover -s tests -t .      # expected: Ran 179 tests ... OK (skipped depends on installed programs)
 python scripts/corner_cases.py                 # expected: 49 passed, 0 failed
 python scripts/evaluate_fidelity.py            # fidelity table (markitdown column appears if it is installed)
 ```

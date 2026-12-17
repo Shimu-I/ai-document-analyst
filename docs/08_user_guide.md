@@ -40,6 +40,7 @@ The top bar has five pages, a small **model chip** and a **Dim / Light** switch.
 | Keep figures, diagrams and equations as images | on | Saves them as PNG files linked from the Markdown |
 | Read text inside pictures (slides saved as images) | on | Runs OCR on pictures in PowerPoint, Word and PDF files; the text appears as quoted lines (`> ...`) under the picture |
 | Put the summary at the top of the .md file | off | Adds type, summary and key points before the text |
+| Pages or slides to convert | empty (all) | `3-10` or `5`; PDF and PowerPoint |
 | Mark page breaks in PDFs | off | Adds `<!-- page N -->` comments |
 | Compact mode | on | Removes padding, comments, empty values |
 | Split into parts of about N tokens | 0 (off) | Cuts long output into parts |
@@ -54,6 +55,23 @@ The top bar has five pages, a small **model chip** and a **Dim / Light** switch.
 On a wide screen the page is a two-column workspace: **Files** (with the Convert button) on the left, **Options** on the right, grouped under *Output* and *Save tokens* with *Advanced* folded away. Results appear below.
 4. Read the card: type, summary, metrics, notes.
 5. Download: **Download .md**, or **.md + images (.zip)** when images were saved. For several files there is one **Download everything (.zip)**.
+
+**Part of the file.** *Pages or slides to convert* (Options card) takes `3-10` or `5`. It works for PDF and PowerPoint and skips the other pages before any work is done, which saves time on long files. To choose after converting instead, use the Select & save tab. Leave it empty for everything. On the command line: `--pages 3-10`.
+
+**Select & save tab.** Every result card has this tab, for any kind of document, not only research papers. It offers two ways to choose, and the choice is always the person's:
+
+- **Pages or slides** (PDF and PowerPoint). Type the numbers to save, for example `1-5, 8, 10-12`, and press **All** to reset. The box starts filled with a suggestion: when a References heading is found, the suggestion stops before the page where References begin (or keeps that page when the references start part-way down it); without one, it is every page. The numbers can be changed freely. A line shows how many pages and tokens are chosen. Text is assigned to a page by matching it with the original file, so a paragraph that runs over a page break can land on either side.
+- **Sections** (every format). Each heading of the document is listed with its token count. Tick the parts needed; sections called References or Bibliography start unticked. *Select all*, *Clear* and *All except references* change all at once.
+
+**Save selected (.md)** downloads only the chosen parts; **Save selected + images (.zip)** adds the pictures those parts use. The file name carries the choice, for example `paper-readme-format-pages-1-9.md`.
+
+**Result page.** After converting, each file shows a card with its numbers, summary and downloads. **Open full view** (the dark button at the top of the right column) opens the Result page, where the converted file is read in full. At the top of that page, the *Conversion* list switches between saved results. A row of large buttons chooses what to look at: Preview, Side by side, Select & save, Markdown, Outline and (when pictures were saved) Images. Only the chosen part is drawn, so the page stays quick.
+
+**Opening a result again later.** The Dashboard History table has a **📖 Open** button on every row that was kept. It opens the same Result page, even after the app was restarted. Rows marked *not kept* were converted with *Keep results so they can be opened again* switched off (Options, Advanced). The converted text, pictures and a copy of the original file (up to 30 MB, used for the side-by-side view) are stored in a folder next to the history database, `~/.ai_document_analyst/history_results/`, on this computer only. *Clear history* deletes them too.
+
+**Side by side.** It is the second tab of every result and opens ready: the original is read again by a plain extractor and compared word by word, with no button to press. A banner says how much matches (99% or more is a match). Move between pages or slides with **Previous**, **Next** or the list (the one with the most differences is shown first); *Only the pages with differences* hides the rest; the Markdown is on the left and the original file on the right. The original is shown as it looks: the page picture for a PDF, the slide picture for PowerPoint and the chosen page for Word (the last two are drawn by LibreOffice, `sudo apt install libreoffice-impress libreoffice-writer`; without it a text tab is shown instead). A second tab holds the original's text. Yellow marks Markdown words that are not in the original (left); red marks words of the original that are not in the Markdown (the text tab on the right). Headings, picture descriptions and OCR text that the converter writes itself are not marked. Repeated headers and footers are removed on purpose, so they show as red. Available for PDF, Word, PowerPoint, Excel, CSV and text files.
+
+**With or without pictures.** With images on, the card offers *Download .md* (pictures linked), *.md + images (.zip)* and *.md without pictures (descriptions kept)*, which drops the picture links but keeps every description line and the text read from pictures. With images off, PowerPoint pictures still get their description line.
 
 **Output name.** The file keeps the original name and adds `-readme-format`: `Scrum deck.pptx` gives `Scrum deck-readme-format.md`. Split parts are `...-readme-format_part1.md`, `..._part2.md`.
 
@@ -71,7 +89,7 @@ On a wide screen the page is a two-column workspace: **Files** (with the Convert
 | Time / OCR confidence | Processing time, or confidence for images |
 | Summary | Extractive by default; the line under it names the method and the matched cues |
 | Notes | Everything that was not converted faithfully |
-| Tabs | Preview (rendered), Markdown (raw), Outline, Images |
+| Result page sections | Preview (rendered), Side by side, Select & save, Markdown (raw), Outline, Images |
 
 ### Dashboard page
 

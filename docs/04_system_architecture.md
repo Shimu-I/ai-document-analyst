@@ -92,6 +92,11 @@ Dependencies point one way. The converters do not know about analysis. The front
 | `src/desktop_model.py` | 104 | Desktop state: edits, text-to-slide links, geometry |
 | `app/desktop.py` | 370 | Desktop window (Tkinter) |
 | `src/history.py` | 110 | SQLite record of conversions |
+| `src/store.py` | 70 | Saved results on disk (text, pictures, copy of the file) so a result can be opened again |
+| `app/result_view.py`, `app/views/viewer.py` | 150 | Summary card and the Result page with its section buttons |
+| `src/sections.py` | 60 | Sections of the Markdown, References off by default, joining, no-pictures variant |
+| `src/compare.py` | 280 | Plain re-reading of the original and word comparison with the Markdown |
+| `app/result_tools.py` | 140 | Select & save and Compare tabs of the Convert page |
 | `src/bgcache.py` | 50 | `BackgroundValue`: network status checks refreshed in a background thread, so pages never wait |
 | `src/cli.py` | 121 | Command line |
 | `api/main.py` | 82 | FastAPI endpoints |

@@ -101,6 +101,31 @@ Inline equations become `$...$`, display equations `$$...$$`.
 
 The description is printed in italics under the image link: `*Picture description (made automatically from the pixels): ...*`. It is only added for pictures that are saved (images on).
 
+### 5b. Choosing what to keep (`src/sections.py`, `service.parse_pages`)
+
+- **Page range.** `pages=(first, last)` reaches `convert_pdf` and `convert_pptx`, which skip other pages or slides before any work (so OCR and tables on skipped pages cost nothing). Slide and page numbers stay the original numbers. Other formats ignore it and a note says so. `parse_pages("3-10")` accepts `3-10` or `5`.
+- **Sections.** `split_sections()` cuts the Markdown at the shallowest heading level that occurs at least twice (headings inside code fences are ignored). Text before the first such heading is "Start of the document". Deeper headings stay inside their section. A section whose title is References, Bibliography, Works cited or Literature cited (with or without a number) starts unticked. `join()` glues the chosen sections; `assets_used()` finds the image files they link.
+- **Pages after conversion.** `compare.align()` cuts the Markdown into the original's pages or slides (slides by their `## Slide N` heading, PDF pages by word overlap in reading order). `parse_page_list()` reads `1-5, 8` (also `;` and an en dash, and ignores numbers outside the file); `compress()` writes a list back. `first_reference_part()` finds the page with a References heading, and `references_start_page()` tells whether it opens the page; the suggested list stops before such a page and keeps a page where the references start lower down.
+- **No-pictures variant.** `strip_pictures()` removes the `![...](assets/...)` lines only; description lines and quoted picture text stay. For PowerPoint, the description line is written even when images are off (`Picture (not saved) description`).
+
+### 5c. Check against the original (`src/compare.py`)
+
+| Step | Rule |
+|---|---|
+| Original text | Read again by a plain extractor: PDF pages (`pdfplumber`, same word spacing as the converter), PowerPoint slides (text boxes, tables, groups, notes), Word (paragraphs and table cells), Excel sheets, CSV and text. No OCR |
+| Words | `[\w\u0980-\u09ff]+`, lower-cased. Counted as multisets |
+| Missing / added | `original - markdown` and `markdown - original`. The converter's own lines (slide headings, picture links and descriptions, quoted OCR text, `<br>`, table rules) are left out of "added"; quoted notes and picture text still count as found |
+| Split words | A word split by the extractor (`remain` + `ing`) or glued by it counts as equal to the whole word (`_reconcile`) |
+| Original view | `as_pdf()` gives the PDF itself, or a LibreOffice export for PowerPoint and Word; `pdf_page_png()` draws one page. PowerPoint slide N is PDF page N; for Word the page is picked by the person |
+| Matching parts | PowerPoint: by the `## Slide N` heading. PDF: the two word streams are lined up with `difflib.SequenceMatcher` and each block goes to the page that most of its matched words sit on (a block with no match stays on the previous page) Other files: one part |
+| Output | Coverage (found / original words), missing and added word lists, and per page or slide HTML with `<mark class="miss">` (original) and `<mark class="add">` (Markdown) |
+
+It finds lost or changed text. It cannot judge layout or reading order, and repeated headers and footers that are removed on purpose show up as missing (the page says so). Running it on the Scrum deck found a real converter fault (a soft line break gluing two words), now fixed.
+
+### 5d. Keeping and reopening results (`src/store.py`, `app/views/viewer.py`)
+
+`history.record_success()` returns the new record id. `store.save(id, result, original)` writes `result.json` (the result without private keys), the saved pictures and, up to 30 MB, a copy of the upload into `<history db stem>_results/<id>/`. `store.load(id)` rebuilds the result dict (with `_assets`, `_orig`, `_id`) so the same view code serves a fresh and an old result. `history.clear()` also calls `store.clear()`. The Convert page shows only the summary card; **Open full view** sets `st.session_state["open_id"]` and switches to `views/viewer.py` (URL `/result`). The Dashboard row button is a plain link to `/result?id=<id>` (first load of a session only; later changes of the *Conversion* list win over the query string). `app/result_view.py` holds the shared summary card and the section buttons (a styled `st.radio`, so only the chosen section is rendered).
+
 ## 6. Data files (`src/convert/structured.py`)
 
 - A list of at least 2 records is a table when the keys overlap by at least 50% and there are at most 30 columns. Each key is written once instead of once per record. This is where most tokens are saved.
@@ -175,7 +200,7 @@ AI summary (optional):
 
 - SQLite file `~/.ai_document_analyst/history.db` (or `HISTORY_DB`).
 - One row per conversion: time, file name, format, type, size, pages, words, tokens, tables, figures, equations, notes count, seconds, success flag, error text.
-- Document text is never stored. A test checks that a secret sentence does not appear in the file.
+- The history table stores numbers and names only, never document text. Converted text is kept separately by `src/store.py` (switchable) and removed with the history. A test checks that a secret sentence does not appear in the file.
 
 ## 11a. Slow status checks (`src/bgcache.py`)
 

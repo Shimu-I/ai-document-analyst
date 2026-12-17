@@ -5,13 +5,13 @@ All commands run from the project folder with the virtual environment active (`s
 ## 1. Automated tests
 
 ```bash
-python3 -m unittest discover -s tests -t .          # expect: Ran 145 tests ... OK (skipped=1)
-python3 -m pytest -q                                # same tests; expect: 145 passed, 1 skipped
+python3 -m unittest discover -s tests -t .          # expect: Ran 179 tests ... OK (skipped=1)
+python3 -m pytest -q                                # same tests; expect: 179 passed, 1 skipped
 python3 -m unittest tests.test_formats_and_tokens   # only images, data formats, compact, split, tokens
 python3 scripts/corner_cases.py                     # 49 awkward inputs; expect: 49 passed
 ```
 
-- 145 tests. The skipped test is the API test module when FastAPI is not installed.
+- 179 tests. The skipped test is the API test module when FastAPI is not installed.
 - Image tests need the `tesseract` program and skip themselves when it is missing.
 - Coverage by file: `test_convert_pdf.py` (PDF layout, columns, headers, OCR), `test_convert_office.py` (DOCX/XLSX/PPTX/CSV), `test_formats_and_tokens.py` (images, structured data, HTML, Google shortcuts, compact, splitting, token estimate, service, CLI), `test_analyze.py` (type detection, summaries), `test_llm_clients.py`, `test_service_cli.py`.
 - `scripts/corner_cases.py` is described in [corner cases](corner_cases.md).

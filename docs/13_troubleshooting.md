@@ -19,6 +19,7 @@ flowchart TD
 |---|---|---|
 | `python: command not found` | Ubuntu provides `python3` only | Use `python3` outside a virtual environment; inside an activated one `python` works |
 | `error: externally-managed-environment` | `pip install` outside a venv | `python3 -m venv .venv && source .venv/bin/activate`, then `pip install -r requirements.txt` |
+| Words glued together in slide text ("ProductSprint") | Older versions dropped the soft line break | Fixed in v31; the Compare tab finds such cases |
 | "N picture(s) omitted" or "not read (limit of 60)" in a deck full of small icons | Older versions counted icons against the limits | Update to v27 or newer: icons up to 300 px are skipped and reported separately |
 | Stray letters or Bengali characters in quoted picture text | OCR reads photos and diagram shapes as characters | v27 filters most of them; text from a photo should be ignored, and `--lang eng` avoids Bengali guesses |
 | Pages pause for a moment when switching | A slow network status check | v29 runs these in the background; set `LLM_MODEL` only if a model server is running |

@@ -53,6 +53,11 @@ mindmap
 | Output | Markdown (`.md`) | One file, or numbered parts |
 | Output | Image files in `assets/` | Figures, diagrams, equations, pictures; icons up to 300 px are skipped and repeated pictures saved once |
 | Output | Picture description line | One italic sentence under each saved picture: kind, size, main colours, slide (made from pixels, not from meaning) |
+| Output | Result page | Full view of a conversion with large section buttons; opened from the Convert page or from a Dashboard history row, also later |
+| Output | Page range | `3-10` before converting (PDF, PowerPoint); `--pages` on the command line |
+| Output | Select & save | Choose by page or slide number (typed freely, e.g. `1-5, 8`) or by section with token counts; works for any document; the References are left out of the suggestion |
+| Output | Compare with original | Side-by-side original and Markdown with missing and added words marked, and a coverage figure |
+| Output | No-pictures variant | `.md` without picture links; descriptions and picture text kept |
 | Output | File name | `<original name>-readme-format.md` |
 | Output | `.zip` | Several files, split parts, or `.md` plus images |
 | Analysis | Document type | Research paper, report, contract, resume, invoice, meeting notes and more |

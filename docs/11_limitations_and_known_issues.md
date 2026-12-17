@@ -42,6 +42,9 @@ mindmap
 | Text in pictures | OCR on pictures is slower, limited to 60 pictures per document, skips pictures under 90 px and low-confidence results | Photos, charts and icons give no text; slide text may contain OCR errors |
 | OCR letter pairs | Capital "I" and lowercase "l" look alike in many sans-serif fonts, so "AI" can be read as "Al" | Seen on a generated slide title |
 | Picture descriptions | The line under each picture is worked out from pixels (kind, size, main colours, slide), not from understanding the content; it cannot say what a diagram means | Author's alt text is added when the file has it |
+| Compare with original | Word-level only: it cannot judge layout or reading order. The original is read by a plain extractor, so a scanned file has nothing to compare and removed headers or footers show as missing. The page or slide picture of PowerPoint and Word needs LibreOffice; Excel, CSV and text show text only | Read the red words and the page picture |
+| Select & save | Sections follow the headings the converter found; a PDF whose headings were not recognised may be one section | Use the page range before converting |
+| Saved results | Each kept conversion stores its text, pictures and a copy of the file (up to 30 MB) on this computer, so the folder grows until the history is cleared; there is no size cap | Switch off *Keep results* in Advanced, or use *Clear history* |
 | Icon rule | Any picture of 300 px or less on both sides is treated as an icon and skipped, so a genuinely small figure is lost | Reported as "N small icon(s) were skipped" |
 | Slide headings | A title only slightly larger than its bullets can be read as a bullet | Headings are chosen by relative text height |
 | Model chip | Only checks that the model server answers and lists the model; does not run a test summary | A running server with a broken model still shows Active |
