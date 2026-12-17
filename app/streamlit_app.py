@@ -19,7 +19,7 @@ import ui  # noqa: E402
 def _warm() -> bool:
     """Import the heavy modules once, when the app first opens, so the first visit to each page is not slow."""
     import pandas  # noqa: F401
-    from src import history, precheck, service  # noqa: F401
+    from src import history, precheck, service, store  # noqa: F401
     import landing  # noqa: F401
     return True
 
@@ -31,6 +31,7 @@ _warm()
 pages = [
     st.Page("views/home.py", title="Home", icon="🏠", default=True),
     st.Page("views/convert.py", title="Convert", icon="📄"),
+    st.Page("views/viewer.py", title="Result", icon="📖", url_path="result"),
     st.Page("views/dashboard.py", title="Dashboard", icon="📊"),
     st.Page("views/guide.py", title="Guide", icon="📘"),
     st.Page("views/docs.py", title="Documentation", icon="📚"),
