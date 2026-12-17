@@ -335,8 +335,10 @@ def _ocr_blocks(text: str) -> list[str]:
 
 # ------------------------------------------------------------------ main
 def convert_pdf(data: bytes, filename: str = "document.pdf", *, page_markers: bool = False,
-                strip_repeated: bool = True, force_ocr: bool = False, store=None, pocr=None) -> ConvertedDocument:
-    """store: an AssetStore; when given, figures, diagrams and display equations are saved as images."""
+                strip_repeated: bool = True, force_ocr: bool = False, store=None, pocr=None,
+                pages: tuple[int, int] | None = None) -> ConvertedDocument:
+    """pages: (first, last) page numbers to convert, counted from 1; None converts all.
+    store: an AssetStore; when given, figures, diagrams and display equations are saved as images."""
     import pdfplumber
 
     t0 = time.perf_counter()
@@ -359,6 +361,8 @@ def convert_pdf(data: bytes, filename: str = "document.pdf", *, page_markers: bo
     with pdf:
         n_pages = len(pdf.pages)
         for pno, page in enumerate(pdf.pages, 1):
+            if pages and not (pages[0] <= pno <= pages[1]):
+                continue
             H, W = float(page.height), float(page.width)
             try:
                 has_odd = any(_orient(c) != "normal" for c in page.chars)

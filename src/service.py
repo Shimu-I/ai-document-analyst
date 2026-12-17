@@ -47,11 +47,27 @@ def with_summary(markdown: str, analysis: dict[str, Any], filename: str) -> str:
     return "\n".join(head) + "\n\n---\n\n" + markdown
 
 
+def parse_pages(text: str | None) -> tuple[int, int] | None:
+    """'3-10' -> (3, 10); '5' -> (5, 5); '' or None -> None. Raises ServiceError for anything else."""
+    t = (text or "").strip()
+    if not t:
+        return None
+    parts = [x.strip() for x in t.replace("\u2013", "-").split("-")]
+    try:
+        if len(parts) == 1:
+            return int(parts[0]), int(parts[0])
+        if len(parts) == 2 and parts[0] and parts[1]:
+            return int(parts[0]), int(parts[1])
+    except ValueError:
+        pass
+    raise ServiceError(422, "pages must look like 3-10 or 5")
+
+
 def process(data: bytes, filename: str, *, page_markers: bool = False, strip_repeated: bool = True,
             force_ocr: bool = False, use_llm: bool | None = None, compact: bool = False,
             json_mode: str = "readable", ocr_lang: str | None = None,
             max_tokens: int | None = None, assets: bool = False,
-            ocr_pictures: bool = False) -> dict[str, Any]:
+            ocr_pictures: bool = False, pages: tuple[int, int] | None = None) -> dict[str, Any]:
     """Convert one file and analyse it. Returns a JSON-ready dict.
 
     ocr_pictures: read the text inside pictures with OCR (image-based slides, screenshots, PDF figures).
@@ -69,13 +85,22 @@ def process(data: bytes, filename: str, *, page_markers: bool = False, strip_rep
     try:
         doc = convert(data, filename, page_markers=page_markers, strip_repeated=strip_repeated,
                       force_ocr=force_ocr, compact=compact, json_mode=json_mode, ocr_lang=ocr_lang,
-                      assets=assets, ocr_pictures=ocr_pictures)
+                      assets=assets, ocr_pictures=ocr_pictures, pages=pages)
     except ConversionError as e:
         msg = str(e)
         raise ServiceError(415 if msg.startswith("unsupported") else 422, msg) from e
     except Exception as e:  # a parser crashed on a malformed file
         raise ServiceError(422, f"could not convert this file: {type(e).__name__}: {e}") from e
     an = asdict(analyze(doc, use_llm))
+    page_notes: list[str] = []
+    if pages:
+        if doc.kind not in ("pdf", "pptx"):
+            page_notes.append("the page range applies to PDF and PowerPoint files only; the whole file was converted")
+            pages = None
+        elif doc.pages and pages[0] > doc.pages:
+            page_notes.append(f"the file has {doc.pages} page(s); the range starts after the last one")
+        else:
+            page_notes.append(f"only pages {pages[0]} to {min(pages[1], doc.pages or pages[1])} of {doc.pages} were converted")
     return {
         "filename": filename,
         "markdown_filename": md_filename(filename),
@@ -92,7 +117,8 @@ def process(data: bytes, filename: str, *, page_markers: bool = False, strip_rep
         "max_tokens": max_tokens,
         "elapsed": round(time.perf_counter() - t_start, 3),
         "_assets": dict(doc.assets),
-        "warnings": doc.warnings + an["warnings"],
+        "page_range": list(pages) if pages else None,
+        "warnings": doc.warnings + page_notes + an["warnings"],
     }
 
 

@@ -396,7 +396,20 @@ def _chart_md(chart) -> str:
         return ""
 
 
-def convert_pptx(data: bytes, filename: str = "slides.pptx", store: AssetStore | None = None,
+def _para_text(p) -> str:
+    """Paragraph text with a soft line break (a:br) kept as a space, so two lines never run together."""
+    parts = []
+    for child in p._p:
+        tag = child.tag.rsplit("}", 1)[-1]
+        if tag in ("r", "fld"):
+            t = child.find("{http://schemas.openxmlformats.org/drawingml/2006/main}t")
+            parts.append(t.text or "" if t is not None else "")
+        elif tag == "br":
+            parts.append(" ")
+    return "".join(parts) or p.text
+
+
+def convert_pptx(data: bytes, filename: str = "slides.pptx", store: AssetStore | None = None, pages: tuple[int, int] | None = None,
                  pocr: PictureOCR | None = None) -> ConvertedDocument:
     from pptx import Presentation
     from pptx.enum.shapes import MSO_SHAPE_TYPE, PP_PLACEHOLDER
@@ -412,6 +425,8 @@ def convert_pptx(data: bytes, filename: str = "slides.pptx", store: AssetStore |
     seen_pics: dict[str, list[str]] = {}
     deck_title: str | None = None
     for no, slide in enumerate(prs.slides, 1):
+        if pages and not (pages[0] <= no <= pages[1]):
+            continue
         title_shape = slide.shapes.title
         title = clean_chars(title_shape.text_frame.text).strip().replace("\x0b", " ") if \
             title_shape is not None and title_shape.has_text_frame else ""
@@ -438,18 +453,21 @@ def convert_pptx(data: bytes, filename: str = "slides.pptx", store: AssetStore |
                 txt = ""
                 if pocr is not None and blob and ext in ("png", "jpg", "jpeg", "gif", "bmp", "tiff", "tif"):
                     txt = pocr.read(blob)
-                if store is not None and blob and ext in ("png", "jpg", "jpeg", "gif"):
-                    path = store.add("img", blob, ext, tag=f"s{no}_")
-                    if path:
-                        descr = sh._element.xpath(".//p:cNvPr/@descr")
-                        author = descr[0] if descr and not re.search(r"\.(png|jpe?g|gif)$", descr[0], re.I) else ""
-                        pic_blocks.append(f"![Picture {store.count('img')}"
-                                          f"{': ' + alt_text(author) if author else ''}]({path})")
-                        where = f"slide {no}" + (f", \"{alt_text(title, 60)}\"" if title else "")
-                        desc = describe_picture(blob, where, author, has_text=bool(txt))
-                        if desc:
-                            pic_blocks.append("*Picture description (made automatically from the pixels): " + desc + "*")
-                        saved = True
+                descr = sh._element.xpath(".//p:cNvPr/@descr")
+                author = descr[0] if descr and not re.search(r"\.(png|jpe?g|gif)$", descr[0], re.I) else ""
+                where = f"slide {no}" + (f", \"{alt_text(title, 60)}\"" if title else "")
+                path = store.add("img", blob, ext, tag=f"s{no}_") if (
+                    store is not None and blob and ext in ("png", "jpg", "jpeg", "gif")) else ""
+                if path:
+                    pic_blocks.append(f"![Picture {store.count('img')}"
+                                      f"{': ' + alt_text(author) if author else ''}]({path})")
+                    saved = True
+                desc = describe_picture(blob, where, author, has_text=bool(txt)) if blob else ""
+                if desc:
+                    # the description stays whether or not the picture itself is saved
+                    label = "Picture description" if path else "Picture (not saved) description"
+                    pic_blocks.append(f"*{label} (made automatically from the pixels): " + desc + "*")
+                    saved = True
                 if txt:
                     pic_blocks.append(quote(txt))
                 if not saved and not txt:
@@ -475,7 +493,7 @@ def convert_pptx(data: bytes, filename: str = "slides.pptx", store: AssetStore |
                     PP_PLACEHOLDER.BODY, PP_PLACEHOLDER.OBJECT)
                 lines, any_bullet = [], False
                 for p in sh.text_frame.paragraphs:
-                    txt = clean_chars("".join(r.text for r in p.runs) or p.text).replace("\x0b", " ").strip()
+                    txt = clean_chars(_para_text(p)).replace("\x0b", " ").replace("\n", " ").strip()
                     if not txt:
                         continue
                     pPr = p._p.pPr

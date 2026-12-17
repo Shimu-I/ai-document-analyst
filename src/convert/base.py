@@ -76,6 +76,7 @@ def fix_cids(s: str) -> str:
 
 
 def clean_chars(s: str) -> str:
+    s = s.replace("\x0b", "\n")          # PowerPoint/Word soft line break; dropped it would glue two words
     for k, v in LIGATURES.items():
         s = s.replace(k, v)
     return fix_cids(s)

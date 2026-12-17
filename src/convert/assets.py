@@ -59,7 +59,7 @@ def describe_picture(data: bytes, where: str = "", author_alt: str = "", has_tex
         with Image.open(io.BytesIO(data)) as im:
             w, h = im.size
             small = im.convert("RGB").resize((96, max(1, round(96 * h / w))) if w >= h else (max(1, round(96 * w / h)), 96))
-        px = list(small.getdata())
+        px = list(getattr(small, "get_flattened_data", small.getdata)())
     except Exception:
         return ""
     quant = {}

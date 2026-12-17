@@ -55,7 +55,8 @@ class PictureOcrTests(unittest.TestCase):
     def test_pptx_off_by_default_omits_pictures(self):
         d = convert(picture_deck(), "deck.pptx")
         self.assertNotIn("Metaphors", d.markdown)
-        self.assertEqual(d.images_omitted, 1)                        # the 40 px icon is skipped, not counted as lost
+        self.assertEqual(d.images_omitted, 0)                        # described instead of omitted; the icon is skipped
+        self.assertIn("Picture (not saved) description", d.markdown)
 
     def test_pptx_picture_text_is_read(self):
         d = convert(picture_deck(), "deck.pptx", ocr_pictures=True)

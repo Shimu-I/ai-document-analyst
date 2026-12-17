@@ -78,9 +78,15 @@ def main(argv: list[str] | None = None) -> int:
                     help="save pictures, diagrams and equations as image files in an assets/ folder next to the .md")
     ap.add_argument("--pictures-ocr", action="store_true",
                     help="read the text inside pictures with OCR (slides saved as images, screenshots in Word, PDF figures)")
+    ap.add_argument("--pages", metavar="A-B", help="convert only these pages (PDF) or slides (PowerPoint), e.g. 3-10 or 5")
     ap.add_argument("--lang", help="OCR language(s) for images and scanned PDFs, e.g. eng, ben, eng+ben (default: auto = English, plus Bengali when installed)")
     a = ap.parse_args(argv)
 
+    try:
+        pages = service.parse_pages(a.pages)
+    except service.ServiceError as e:
+        print(f"error: {e.message}", file=sys.stderr)
+        return 2
     files = collect(a.paths)
     if not files:
         print("no supported files found", file=sys.stderr)
@@ -95,7 +101,7 @@ def main(argv: list[str] | None = None) -> int:
             r = service.process(f.read_bytes(), f.name, page_markers=a.page_markers,
                                 strip_repeated=not a.keep_headers, force_ocr=a.ocr,
                                 use_llm=True if a.llm else False, compact=a.compact, json_mode=a.json_mode,
-                                ocr_lang=a.lang, max_tokens=a.max_tokens, assets=a.images and not a.stdout, ocr_pictures=a.pictures_ocr)
+                                ocr_lang=a.lang, max_tokens=a.max_tokens, assets=a.images and not a.stdout, ocr_pictures=a.pictures_ocr, pages=pages)
         except (service.ServiceError, OSError) as e:
             print(f"FAILED  {f}: {getattr(e, 'message', e)}", file=sys.stderr)
             failures += 1

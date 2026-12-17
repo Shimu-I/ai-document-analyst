@@ -65,35 +65,49 @@ def _via_libreoffice(data: bytes, ext: str, target: str) -> bytes:
         return out.read_bytes()
 
 
+def _check_pages(pages) -> tuple[int, int] | None:
+    if not pages:
+        return None
+    try:
+        a, b = int(pages[0]), int(pages[1])
+    except (TypeError, ValueError, IndexError):
+        raise ConversionError("pages must be two numbers, first and last") from None
+    if a < 1 or b < a:
+        raise ConversionError("pages: first must be at least 1 and last must not be smaller than first")
+    return a, b
+
+
 def convert(data: bytes, filename: str, *, page_markers: bool = False, strip_repeated: bool = True,
             force_ocr: bool = False, compact: bool = False, json_mode: str = "readable",
             ocr_lang: str | None = None, assets: bool = False,
-            ocr_pictures: bool = False) -> ConvertedDocument:
+            ocr_pictures: bool = False, pages: tuple[int, int] | None = None) -> ConvertedDocument:
     """Convert file bytes to Markdown. Raises ConversionError for unsupported/corrupt files.
 
     compact    remove padding/alignment rows in tables, comments, repeated spaces, and empty JSON values
     json_mode  "readable" (tables and key: value lines, fewer tokens) or "minified" (exact JSON, no whitespace)
     ocr_lang   Tesseract language(s), e.g. "eng+ben" (default: OCR_LANG environment variable, else English)
     ocr_pictures  read the text inside pictures (slides saved as images, screenshots in Word, PDF figures)
+    pages      (first, last) page or slide numbers to convert, counted from 1 (PDF and PowerPoint); others ignore it
     assets     save pictures, diagrams and equations as image files (``doc.assets``), linked from the Markdown
     """
     if not data:
         raise ConversionError("empty file")
     if json_mode not in ("readable", "minified"):
         raise ConversionError("json_mode must be 'readable' or 'minified'")
+    pages = _check_pages(pages)
     ext = Path(filename or "").suffix.lower()
     dkw = {"json_mode": json_mode, "compact": compact}
     store = AssetStore(filename) if assets else None
     pocr = PictureOCR(ocr_lang) if ocr_pictures and ext in (".pdf", ".docx", ".pptx", ".doc", ".ppt", ".odt", ".odp", ".rtf") else None
     if ext == ".pdf":
         doc = convert_pdf(data, filename, page_markers=page_markers, strip_repeated=strip_repeated,
-                          force_ocr=force_ocr, store=store, pocr=pocr)
+                          force_ocr=force_ocr, store=store, pocr=pocr, pages=pages)
     elif ext == ".docx":
         doc = convert_docx(data, filename, store=store, pocr=pocr)
     elif ext in (".xlsx", ".xlsm"):
         doc = convert_xlsx(data, filename)
     elif ext == ".pptx":
-        doc = convert_pptx(data, filename, store=store, pocr=pocr)
+        doc = convert_pptx(data, filename, store=store, pocr=pocr, pages=pages)
     elif ext in (".csv", ".tsv"):
         doc = convert_csv(data, filename)
         doc.source_chars = len(_decode(data))
