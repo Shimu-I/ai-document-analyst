@@ -38,6 +38,33 @@ p, li { line-height: 1.65; }
 [data-testid="stTabs"] button p { font-size: .98rem; }
 /* no fading of the old page while the next one loads (Streamlit dims stale elements, which looks like a flicker) */
 [data-stale="true"], [data-testid="stAppViewContainer"] [data-stale="true"] { opacity: 1 !important; transition: none !important; }
+/* section buttons of the Result page (a radio shown as a row of buttons) */
+.st-key-viewnav [data-testid="stRadio"] [role="radiogroup"] { gap: .6rem; flex-wrap: wrap; }
+.st-key-viewnav [data-testid="stRadio"] label { border: 1.5px solid var(--line); background: var(--card); border-radius: 999px;
+    padding: .55rem 1.3rem; margin: 0; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+.st-key-viewnav [data-testid="stRadio"] label:hover { border-color: var(--solid); }
+.st-key-viewnav [data-testid="stRadio"] label > div:first-child { display: none; }
+.st-key-viewnav [data-testid="stRadio"] label p { font-size: 1.02rem; font-weight: 600; }
+.st-key-viewnav [data-testid="stRadio"] label:has(input:checked) { background: var(--solid); border-color: var(--solid); }
+.st-key-viewnav [data-testid="stRadio"] label:has(input:checked) p { color: var(--on-solid) !important; }
+.openbtn { display: inline-block; white-space: nowrap; background: var(--solid); color: var(--on-solid) !important; font-weight: 600;
+    padding: .3rem .75rem; border-radius: 8px; text-decoration: none !important; }
+.openbtn:hover { background: var(--solid-hover); }
+.htable td.none { color: var(--muted); font-size: .85rem; }
+/* result tabs: larger and easier to find */
+[data-testid="stTabs"] button[data-baseweb="tab"] { font-size: 1.05rem; font-weight: 600; padding: .75rem 1.15rem; }
+[data-testid="stTabs"] [data-baseweb="tab-highlight"] { height: 4px; background: var(--rose); }
+.pane-title { font-size: 1.05rem; font-weight: 700; color: var(--concrete); margin: .6rem 0 .4rem; }
+.cmp-text { font-size: .95rem; line-height: 1.65; overflow-wrap: anywhere; }
+.chip { display: inline-block; border-radius: 6px; padding: .05rem .5rem; font-weight: 600; font-size: .85rem; }
+.chip.miss { background: #F2B0B0; color: #3A1C1C; } .chip.add { background: #F5D98A; color: #3A2F12; }
+.cmp-text mark.miss { background: #F2B0B0; color: #3A1C1C; border-radius: 3px; padding: 0 2px; }
+.cmp-text mark.add { background: #F5D98A; color: #3A2F12; border-radius: 3px; padding: 0 2px; }
+/* side-by-side check */
+.cmp { max-height: 30rem; overflow: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--card);
+       padding: .7rem .9rem; font-size: .92rem; line-height: 1.6; overflow-wrap: anywhere; }
+.cmp mark.miss { background: #F2B0B0; color: #3A1C1C; border-radius: 3px; padding: 0 2px; }
+.cmp mark.add { background: #F5D98A; color: #3A2F12; border-radius: 3px; padding: 0 2px; }
 /* page header and card sections */
 .pagehead { border-left: 5px solid var(--rose); padding: .1rem 0 .1rem .9rem; margin: .2rem 0 1.1rem; }
 .pagehead h1 { margin: 0; font-size: 2rem; font-weight: 700; color: var(--concrete); line-height: 1.2; }

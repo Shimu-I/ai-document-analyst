@@ -5,7 +5,7 @@ import pandas as pd
 import streamlit as st
 
 import ui
-from src import history
+from src import history, store
 
 ui.page_title("Dashboard", "Every conversion made in this app: when, what type, how long it took.")
 
@@ -81,8 +81,10 @@ def cell(v):
 
 
 heads = [("When", ""), ("File", ""), ("Type", ""), ("Size", "num"), ("Pages", "num"), ("Words", "num"),
-         ("≈ Tokens", "num"), ("Tables", "num"), ("Figures", "num"), ("Time", "num"), ("Status", "")]
-widths = [9, 24, 15, 6, 5, 6, 7, 5, 6, 6, 8]
+         ("≈ Tokens", "num"), ("Tables", "num"), ("Figures", "num"), ("Time", "num"), ("Status", ""), ("Result", "")]
+widths = [8, 20, 13, 6, 5, 6, 6, 5, 6, 6, 7, 10]
+saved = store.ids()
+theme = "&theme=dim" if ui.dim() else ""
 colgroup = "".join(f"<col style='width:{w}%'>" for w in widths)
 thead = "".join(f"<th class='{c}'>{n}</th>" for n, c in heads)
 trs = []
@@ -101,6 +103,8 @@ for r in latest.itertuples():
         f"<td class='num'>{int(r.figures)}</td>",
         f"<td class='num'>{cell(ui.human_time(float(r.seconds)))}</td>",
         f"<td class='{'ok' if ok else 'bad'}'>{'Converted' if ok else 'Failed'}</td>",
+        (f"<td><a class='openbtn' target='_self' href='/result?id={int(r.id)}{theme}'>📖 Open</a></td>"
+         if int(r.id) in saved else "<td class='none'>not kept</td>"),
     ]) + "</tr>")
 st.markdown(f"<div class='htable-wrap'><table class='htable'><colgroup>{colgroup}</colgroup>"
             f"<thead><tr>{thead}</tr></thead><tbody>{''.join(trs)}</tbody></table></div>", unsafe_allow_html=True)

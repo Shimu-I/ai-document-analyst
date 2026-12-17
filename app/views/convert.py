@@ -4,18 +4,23 @@ import time
 
 import streamlit as st
 
+import result_view
 import ui
-from src import history, service, precheck
+from src import history, precheck, service, store
 from src.convert import ACCEPTED
 
 ui.page_title("Convert", "Add files, pick options, download clean Markdown.")
 health = service.health()
 
 
-def log_ok(result, size):
+def log_ok(result, size, original, keep):
+    """Record the run; keep the result on disk so it can be opened again. Never blocks a conversion."""
     try:
-        history.record_success(result, size)
-    except Exception:          # the history must never block a conversion
+        rid = history.record_success(result, size)
+        result["_id"] = rid
+        if keep:
+            store.save(rid, result, original)
+    except Exception:
         pass
 
 
@@ -42,6 +47,10 @@ with right:
                               help="Runs OCR on pictures in PowerPoint, Word and PDF files. Useful when slides are screenshots. Text appears as quoted lines under the picture. Slower for large decks.")
         include_summary = st.checkbox("Put the summary at the top of the .md file", value=False)
         page_markers = st.checkbox("Mark page breaks in PDFs", value=False)
+        st.markdown('<div class="sect">Part of the file</div>', unsafe_allow_html=True)
+        page_text = st.text_input("Pages or slides to convert", value="", placeholder="all, or for example 3-10",
+                                  help="PDF and PowerPoint only. Leave empty for the whole file. "
+                                       "Use it to cut the last pages of a paper, such as the references.")
         st.markdown('<div class="sect">Save tokens</div>', unsafe_allow_html=True)
         compact = st.checkbox("Compact mode", value=True,
                               help="Tighter tables, no comments or empty values. Text and numbers are unchanged.")
@@ -53,6 +62,9 @@ with right:
             force_ocr = st.checkbox("Force OCR for PDFs", value=False, help="For PDFs whose text layer is garbled.")
             ocr_lang = st.text_input("OCR language", value=os.getenv("OCR_LANG", "auto"),
                                      help="auto reads English, and Bengali too when its language pack is installed. Or type codes such as eng, ben, eng+ben.")
+            keep_results = st.checkbox("Keep results so they can be opened again from the Dashboard", value=True,
+                                       help="Saves the converted text, pictures and a copy of the file in a folder on this computer. "
+                                            "Clearing the history deletes them.")
             use_llm = st.checkbox("Use an AI model for the summary", value=False, disabled=not health["llm_configured"])
             if not health["llm_configured"]:
                 st.caption("No AI model configured; the free built-in summary is used.")
@@ -79,11 +91,23 @@ with left:
         else:
             label = "Convert"
         run = st.button(label, type="primary", disabled=not good, use_container_width=True)
+        status_slot = st.container()          # progress, spinner, result banner and errors appear right under the button
 
 # ------------------------------------------------------------------ run
-if run and good:
+pages = None
+page_error = ""
+try:
+    pages = service.parse_pages(page_text)
+except service.ServiceError as e:
+    page_error = e.message
+if run and page_error:
+    with status_slot:
+        st.error(f"Pages or slides: {page_error}")
+if run and good and not page_error:
+    st.session_state["run_id"] = st.session_state.get("run_id", 0) + 1       # new run: new keys for the tools
     results, errors = [], []
-    bar = st.progress(0.0, text="Starting")
+    with status_slot:
+        bar = st.progress(0.0, text="Starting")
     t_all = time.perf_counter()
     for i, up in enumerate(good):
         bar.progress(i / len(good), text=f"Converting {up.name} ({i + 1} of {len(good)})")
@@ -92,14 +116,15 @@ if run and good:
         spin = (f"Reading {up.name}. Pictures and scans are read with OCR, which can take a while."
                 if pic_ocr else f"Reading {up.name}")
         try:
-            with st.spinner(spin):
+            with status_slot, st.spinner(spin):
                 r = service.process(data, up.name, page_markers=page_markers, strip_repeated=not keep_headers,
                                     force_ocr=force_ocr, use_llm=True if use_llm else False, compact=compact,
                                     json_mode="minified" if exact_json else "readable",
                                     ocr_lang=ocr_lang.strip() or None, max_tokens=int(max_tokens) or None,
-                                    assets=keep_images, ocr_pictures=pic_ocr)
+                                    assets=keep_images, ocr_pictures=pic_ocr, pages=pages)
+            r["_orig"] = data                       # for the side-by-side check (a private key, never sent as JSON)
             results.append(r)
-            log_ok(r, len(data))
+            log_ok(r, len(data), data, keep_results)
         except service.ServiceError as e:
             errors.append((up.name, e.message, precheck.advice(e.status, e.message)))
             log_error(up.name, e.message, len(data), time.perf_counter() - t0)
@@ -114,10 +139,12 @@ if run and good:
 
 # ------------------------------------------------------------------ results
 ran = st.session_state.get("ran")
-if ran and ran[0]:
-    st.success(f"Converted {ran[0]} file(s) in {ui.human_time(ran[2])}." + (f" {ran[1]} failed (below)." if ran[1] else ""))
-for name, msg, tip in st.session_state.get("errors", []):
-    st.error(f"**{name}**: {msg}\n\n{tip}")
+with status_slot:
+    if ran and ran[0]:
+        st.success(f"Converted {ran[0]} file(s) in {ui.human_time(ran[2])}." + (f" {ran[1]} failed." if ran[1] else "")
+                   + " Results are below.")
+    for name, msg, tip in st.session_state.get("errors", []):
+        st.error(f"**{name}**: {msg}\n\n{tip}")
 
 results = st.session_state.get("results", [])
 inc = st.session_state.get("include_summary", False)
@@ -128,72 +155,14 @@ if results:
         h2.download_button("⬇️ Download everything (.zip)", service.zip_results(results, inc),
                            file_name="markdown_files.zip", mime="application/zip", use_container_width=True)
 
-for idx, r in enumerate(results):
-    an, s = r["analysis"], r["stats"]
-    assets = r.get("_assets") or {}
-    with st.container(border=True):
-        st.markdown(f"### {r['filename']}")
-        st.markdown(f"**{an['one_line']}**" + (f" · *{an['title']}*" if an["title"] else ""))
-        m = st.columns(5)
-        m[0].metric("Words", f"{s['words']:,}")
-        delta = None
-        if s.get("source_tokens"):
-            delta = f"{(s['estimated_tokens'] - s['source_tokens']) / s['source_tokens']:+.0%} vs raw file"
-        m[1].metric("≈ Tokens", f"{s['estimated_tokens']:,}", delta=delta, delta_color="inverse",
-                    help="Estimate: about 4 characters per token for English. Real counts differ by AI tool.")
-        m[2].metric("Tables", s["tables"])
-        m[3].metric("Figures · Equations", f"{s.get('figures', 0)} · {s.get('formulas', 0)}")
-        m[4].metric("OCR confidence" if s.get("ocr_confidence") is not None else "Time",
-                    f"{s['ocr_confidence']:.0f}%" if s.get("ocr_confidence") is not None
-                    else ui.human_time(r.get("elapsed") or s["seconds"]))
-        if s.get("image_tokens_est"):
-            st.caption(f"Sending the image itself would cost roughly {s['image_tokens_est']:,} tokens "
-                       "(width × height / 750). The text is only a good substitute when the picture is mostly text.")
+def open_result(token):
+    def go():
+        st.session_state["open_id"] = token
+        st.switch_page("views/viewer.py")
+    return go
 
-        sumcol, actcol = st.columns([1.7, 1], gap="large")
-        files = service.output_files(r, inc)
-        md = "\n\n".join(text for _, text in files)
-        key = f"{idx}_{r['filename']}_{s['size_bytes']}"
-        with sumcol:
-            st.markdown('<div class="sect">Summary</div>', unsafe_allow_html=True)
-            st.write(an["summary"])
-            for p in an.get("key_points") or []:
-                st.write(f"- {p}")
-            st.caption(f"Method: {an['method']} · type confidence: {an['confidence']}"
-                       + (f" · cues: {', '.join(an['cues'])}" if an["cues"] else ""))
-        with actcol:
-            st.markdown('<div class="sect">Download</div>', unsafe_allow_html=True)
-            if len(files) == 1:
-                st.download_button("⬇️ Download .md", md, file_name=files[0][0], mime="text/markdown",
-                                   key=f"dl_{key}", type="primary", use_container_width=True)
-                if assets:
-                    st.download_button("⬇️ .md + images (.zip)", service.zip_results([r], inc),
-                                       file_name=files[0][0].rsplit(".", 1)[0] + ".zip", mime="application/zip",
-                                       key=f"dli_{key}", use_container_width=True)
-            else:
-                st.info(f"Split into {len(files)} parts of about {r['max_tokens']:,} tokens each.")
-                st.download_button(f"⬇️ {len(files)} parts (.zip)", service.zip_results([r], inc),
-                                   file_name=files[0][0].rsplit("_part", 1)[0] + "_parts.zip", mime="application/zip",
-                                   key=f"dlz_{key}", type="primary", use_container_width=True)
-            if r["warnings"]:
-                with st.expander(f"Notes ({len(r['warnings'])})"):
-                    for w in r["warnings"]:
-                        st.markdown(f"- {w}")
-        tabs = st.tabs(["Preview", "Markdown", "Outline"] + (["Images"] if assets else []))
-        with tabs[0]:
-            has_pic_text = bool(assets) and "\n> " in md
-            show_orig = (st.toggle("Show original pictures beside the text", key=f"orig_{key}",
-                                   help="Off: only the text read from pictures. On: each original next to its text.")
-                         if has_pic_text else False)
-            ui.render_markdown(md, assets, show_original=show_orig)
-            if len(md) > 200_000:
-                st.caption("The preview shows the first 200,000 characters; the download holds everything.")
-        with tabs[1]:
-            st.code(md[:200_000], language="markdown")
-        with tabs[2]:
-            st.code("\n".join(an["outline"]) or "(no headings found)", language=None)
-        if assets:
-            with tabs[3]:
-                cols = st.columns(3)
-                for n, (name, blob) in enumerate(sorted(assets.items())):
-                    cols[n % 3].image(blob, caption=name)
+
+for idx, r in enumerate(results):
+    key = f"{st.session_state.get('run_id', 0)}_{idx}_{r['filename']}_{r['stats']['size_bytes']}"
+    token = r.get("_id") if r.get("_id") in store.ids() else f"s{idx}"
+    result_view.summary_card(r, key, inc, on_open=open_result(token))

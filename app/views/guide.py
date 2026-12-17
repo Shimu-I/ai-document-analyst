@@ -13,6 +13,8 @@ with tab_opts:
 |---|---|---|
 | Read text inside pictures | Runs OCR on pictures in PowerPoint, Word and PDF files; the text appears as quoted lines under the picture | Slide decks where slides are screenshots |
 | Keep figures, diagrams and equations as images | Saves each as a PNG linked from the Markdown; the words inside become alt text | Documents with charts, diagrams or formulas |
+| Pages or slides to convert | Converts only that range, for example `3-10` (PDF and PowerPoint) | Leaving out references, appendices or title slides |
+| Keep results (Advanced) | Stores the converted text, pictures and a copy of the file on this computer so the result can be opened again from the Dashboard | Switch off to keep nothing but the history numbers |
 | Compact mode | Removes table padding, comments and empty values | Pasting into a chat where every token counts |
 | Split into parts | Cuts the result into parts of about N tokens, before headings | Document longer than the chat limit |
 | Keep JSON exact | Same JSON without whitespace instead of readable tables | JSON that a program will read again |
