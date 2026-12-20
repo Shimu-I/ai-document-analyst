@@ -55,5 +55,6 @@ Each update script (`apply_update_vNN.sh`) contains **everything** from the orig
 | v49 | GitHub Actions workflow runs the tests on every push; update files (`apply_update_*.sh`, zips, `.update_*`) are ignored by git; `scripts/clean_update_files.sh` removes them; README badge and structure brought up to date |
 | v50 | The *View the converted file* button moves up: right under the Files card, in the empty space beside the options, so it is seen as soon as the conversion ends |
 | v51 | Result page subtitle reworded; the Download panel always offers `.md`, `.md` without pictures, `.md` + images (when there are pictures), plain text `.txt` and a summary-only `.md` |
+| v52 | README Home pictures redrawn with the new logo; `scripts/make_home_shots.py` fixed (it broke when the logo module was added) |
 
 Versions v1 to v6 were delivered as separate files earlier; this list was written afterwards from the project history.

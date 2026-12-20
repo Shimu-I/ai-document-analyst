@@ -9,10 +9,11 @@ st.session_state, st.query_params = {}, {}
 st.cache_data = lambda *a, **k: (lambda f: f)
 sys.modules["streamlit"] = st
 sys.path.insert(0, str(ROOT))
-from app import ui, landing  # noqa: E402
+sys.path.insert(0, str(ROOT / "app"))      # ui.py and landing.py import their siblings by plain name
+import brand, ui, landing  # noqa: E402
 
-NAV = ('<div class="st-key-topbar"><div data-testid="stHorizontalBlock" style="display:flex;align-items:center;gap:1.4rem">'
-       '<div class="brand"><span></span>Document Analyst</div><span class="stbadge ok">AI model · ready</span>'
+NAV = ('<div class="st-key-topbar"><div data-testid="stHorizontalBlock" style="display:flex;align-items:center;gap:1rem;white-space:nowrap">'
+       '<div class="brand"><span class="mark">'+brand.LOGO_SVG+'</span>Document Analyst</div><span class="stbadge ok">AI model · ready</span>'
        '<a class="navlink" style="background:rgba(31,74,53,.14);font-weight:700">Home</a><a class="navlink">Features</a>'
        '<a class="navlink">How it works</a><a class="navlink">About</a><a class="navlink">User guide</a><a class="navlink">Dashboard</a>'
        '<a class="navlink">Docs</a><a class="navlink" style="margin-left:auto;background:linear-gradient(180deg,#2E694B,#1F4A35);'
@@ -36,7 +37,7 @@ with sync_playwright() as p:
     for dim, name in ((False, "ui_home.png"), (True, "ui_home_dim.png")):
         tmp = pathlib.Path("/tmp") / f"home_{name}.html"
         tmp.write_text(page(dim))
-        pg = b.new_page(viewport={"width": 1600, "height": 780})
+        pg = b.new_page(viewport={"width": 1700, "height": 780})
         pg.goto(f"file://{tmp}")
         pg.wait_for_timeout(4200)                      # let the entrance animation finish
         pg.screenshot(path=str(ROOT / "docs/assets" / name))
