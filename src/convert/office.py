@@ -12,6 +12,7 @@ from .assets import AssetStore, alt_text, describe_picture, is_icon
 from .picture_ocr import PictureOCR, quote
 from .base import ConversionError, ConvertedDocument, clean_chars, md_table, tidy
 from .omml import omml_to_latex
+from .pptx_layout import ARROWS, Item, _inches, _solid, layout, line_direction, text_blocks
 
 MAX_SHEET_ROWS = 5000
 MAX_SHEET_COLS = 60
@@ -412,6 +413,7 @@ def _para_text(p) -> str:
 def convert_pptx(data: bytes, filename: str = "slides.pptx", store: AssetStore | None = None, pages: tuple[int, int] | None = None,
                  pocr: PictureOCR | None = None) -> ConvertedDocument:
     from pptx import Presentation
+    from pptx.enum.dml import MSO_FILL
     from pptx.enum.shapes import MSO_SHAPE_TYPE, PP_PLACEHOLDER
 
     t0 = time.perf_counter()
@@ -433,7 +435,15 @@ def convert_pptx(data: bytes, filename: str = "slides.pptx", store: AssetStore |
         if deck_title is None and title:
             deck_title = title
         blocks.append(f"## Slide {no}: {title}" if title else f"## Slide {no}")
+        items: list[Item] = []
+        slide_w = _inches(prs.slide_width)
         for sh in _walk(slide.shapes):
+            if title_shape is not None and sh.shape_id == title_shape.shape_id:
+                continue
+            if sh.is_placeholder and sh.placeholder_format.type == PP_PLACEHOLDER.SLIDE_NUMBER:
+                continue                          # the number is already in the slide heading
+            box = (_inches(sh.left), _inches(sh.top), _inches(sh.left) + _inches(sh.width),
+                   _inches(sh.top) + _inches(sh.height))
             if title_shape is not None and sh.shape_id == title_shape.shape_id:
                 continue
             if sh.shape_type == MSO_SHAPE_TYPE.PICTURE:
@@ -446,7 +456,7 @@ def convert_pptx(data: bytes, filename: str = "slides.pptx", store: AssetStore |
                     continue
                 digest = hashlib.md5(blob).hexdigest() if blob else ""
                 if digest in seen_pics:           # same picture again (repeated logo, copied slide)
-                    blocks.extend(seen_pics[digest])
+                    items.append(Item("pic", *box, blocks=list(seen_pics[digest])))
                     continue
                 pic_blocks: list[str] = []
                 saved = False
@@ -472,41 +482,45 @@ def convert_pptx(data: bytes, filename: str = "slides.pptx", store: AssetStore |
                     pic_blocks.append(quote(txt))
                 if not saved and not txt:
                     images += 1
-                blocks.extend(pic_blocks)
+                items.append(Item("pic", *box, blocks=list(pic_blocks)))
                 if digest:
                     seen_pics[digest] = pic_blocks
                 continue
             if getattr(sh, "has_chart", False) and sh.has_chart:
                 md = _chart_md(sh.chart)
                 if md:
-                    blocks.append(md)
+                    items.append(Item("pic", *box, blocks=[md]))
                     n_tables += 1
                 images += 0
                 continue
             if getattr(sh, "has_table", False) and sh.has_table:
                 rows = [[clean_chars(c.text) for c in r.cells] for r in sh.table.rows]
-                blocks.append(md_table(rows))
+                items.append(Item("pic", *box, blocks=[md_table(rows)]))
                 n_tables += 1
                 continue
+            if sh.shape_type == MSO_SHAPE_TYPE.LINE:
+                items.append(Item("line", *box, direction=line_direction(sh)))
+                continue
             if sh.has_text_frame and sh.text_frame.text.strip():
+                stext = sh.text_frame.text.strip()
+                if stext and all(c in ARROWS for c in stext.replace(" ", "")) and not sh.is_placeholder:
+                    d = {ARROWS[c] for c in stext if c in ARROWS}
+                    items.append(Item("arrow", *box, direction=d.pop() if len(d) == 1 else "B",
+                                      blocks=[stext]))
+                    continue
                 is_body = sh.is_placeholder and sh.placeholder_format.type in (
                     PP_PLACEHOLDER.BODY, PP_PLACEHOLDER.OBJECT)
-                lines, any_bullet = [], False
-                for p in sh.text_frame.paragraphs:
-                    txt = clean_chars(_para_text(p)).replace("\x0b", " ").replace("\n", " ").strip()
-                    if not txt:
-                        continue
-                    pPr = p._p.pPr
-                    has_bu = pPr is not None and any(
-                        ch.tag.rsplit("}", 1)[-1] in ("buChar", "buAutoNum") for ch in pPr)
-                    no_bu = pPr is not None and any(ch.tag.rsplit("}", 1)[-1] == "buNone" for ch in pPr)
-                    if (is_body and not no_bu) or has_bu:
-                        lines.append("  " * p.level + "- " + txt)
-                        any_bullet = True
-                    else:
-                        lines.append(txt)
-                if lines:
-                    blocks.append("\n".join(lines) if any_bullet else "\n\n".join(lines))
+                is_node = (not sh.is_placeholder and _inches(sh.width) < 0.6 * slide_w
+                           and _solid(sh, MSO_FILL))
+                if is_node:
+                    paras = [clean_chars(_para_text(p)).replace("\x0b", " ").replace("\n", " ").strip()
+                             for p in sh.text_frame.paragraphs]
+                    items.append(Item("node", *box, paras=[x for x in paras if x]))
+                    continue
+                tb, label = text_blocks(sh, is_body, clean_chars)
+                if tb:
+                    items.append(Item("text", *box, blocks=tb, label=label))
+        blocks.extend(layout(items, slide_w))
         if slide.has_notes_slide:
             notes = clean_chars(slide.notes_slide.notes_text_frame.text or "").strip()
             if notes:
