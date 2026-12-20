@@ -1,27 +1,33 @@
 """Home: landing page with features, how it works, a short manual and the way into the app."""
 import streamlit as st
+import streamlit.components.v1 as components
 
 import landing
 import ui
 from src.convert import SUPPORTED
 
-st.markdown(landing.LANDING_CSS, unsafe_allow_html=True)
+st.markdown(landing.css(), unsafe_allow_html=True)
 st.markdown(landing.hero(), unsafe_allow_html=True)
+with st.container(key="fx"):
+    components.html(landing.FX_JS, height=0)
 st.markdown(landing.about(), unsafe_allow_html=True)
 st.markdown(landing.features(), unsafe_allow_html=True)
-st.markdown(landing.steps(), unsafe_allow_html=True)
-st.markdown(landing.numbers(), unsafe_allow_html=True)
+st.markdown(landing.steps_and_numbers(), unsafe_allow_html=True)
 
 # ------------------------------------------------------------------ manual
-st.markdown('<div class="sec"><div class="kicker">Manual</div><h2>Using the app</h2></div>',
-            unsafe_allow_html=True)
-t1, t2, t3, t4 = st.tabs(["Get started", "Read the result", "Use in AI chats", "Common questions"])
+st.markdown(landing.manual_heading(), unsafe_allow_html=True)
+st.page_link("views/tour.py", label="Open the interactive guide: pick a goal and follow the steps", icon="🧭")
+left, right = st.columns([1.6, 1], gap="large")
+with right:
+    st.markdown(landing.end_cta(), unsafe_allow_html=True)
+with left:
+    t1, t2, t3, t4 = st.tabs(["Get started", "Read the result", "Use in AI chats", "Common questions"])
 with t1:
     st.markdown("""
 1. Open **Convert** from the top bar.
 2. Drag files into the box, or choose **Browse files**. Several files can be converted at once.
 3. Check the options. The defaults suit most documents: images kept, compact mode on, no splitting.
-4. Press **Convert**. Each file gets its own card.
+4. Press **Convert**, then **View the converted file** under the button. Each file opens as a tab.
 5. Press **Download .md**, or **.md + images (.zip)** when figures or equations were saved.
 """)
     st.caption("Files up to 50 MB are accepted by default. Google Docs, Sheets and Slides shortcut files cannot "
@@ -53,10 +59,9 @@ with t4:
         st.write("Tables in PDFs need ruling lines or aligned rules to be detected. Without them the rows stay as text.")
     with st.expander("Where is the history stored?"):
         st.write("In a small file in the home folder (`~/.ai_document_analyst/history.db`). The Dashboard can clear it.")
-    st.caption("More in the Guide: options, formats, limits and fixes.")
+    st.caption("More in the Options reference: options, formats, limits and fixes.")
 
 # ------------------------------------------------------------------ formats and footer
-st.markdown(landing.end_cta(), unsafe_allow_html=True)
 st.markdown('<div class="sec"><div class="kicker">Supported files</div></div>', unsafe_allow_html=True)
 SHOWN = ["pdf", "docx", "xlsx", "pptx", "csv", "png", "jpg", "webp", "tiff", "json", "yaml", "xml", "html",
          "ipynb", "md", "txt", "py", "doc", "xls", "ppt", "odt", "rtf"]          # the most common of all supported types
@@ -102,9 +107,11 @@ import os
 repo = os.getenv("GITHUB_REPO", "").strip()
 gh = f"https://github.com/{repo}" if repo and "<" not in repo and repo.count("/") == 1 else ""
 _ps = ui.repo_activity() if repo else {"label": "", "detail": ""}
-st.markdown('<div class="foot"><b>Document Analyst</b> · open source (MIT) · runs locally · token numbers are estimates<br>'
-            + ("" if not gh else f'<a class="navlink" target="_blank" href="{gh}">GitHub repository</a> ')
-            + ('<a class="navlink" target="_blank" href="' + (gh + "/tree/main/docs" if gh else "#") + '">Documentation</a> ' if gh else
-               'Documentation: the <code>docs/</code> folder of the project · set <code>GITHUB_REPO</code> to show repository links')
-            + (f'<br>Project activity: {_ps["label"].replace("Open source · ", "")} ({_ps["detail"]})' if repo and _ps["label"] else '')
-            + '</div>', unsafe_allow_html=True)
+meta = "Open source (MIT) · runs locally · token numbers are estimates"
+if gh:
+    meta += f' · <a target="_blank" href="{gh}">GitHub repository</a> · <a target="_blank" href="{gh}/tree/main/docs">Documentation</a>'
+else:
+    meta += " · documentation: the <code>docs/</code> folder of the project"
+if repo and _ps["label"]:
+    meta += "<br>Project activity: " + _ps["label"].replace("Open source · ", "") + " (" + _ps["detail"] + ")"
+st.markdown(landing.footer(meta), unsafe_allow_html=True)

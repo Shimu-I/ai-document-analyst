@@ -1,7 +1,7 @@
 """Web app entry point.   streamlit run app/streamlit_app.py
 
 Pages: Home (landing page with features and a short manual), Convert (the tool), Dashboard (history of
-conversions), Guide (options, formats, limits). Navigation is a top bar; the sidebar is hidden.
+conversions), User guide (interactive tour), Options reference (options, formats, limits). Navigation is a top bar; the sidebar is hidden.
 Needs Streamlit 1.36 or newer (st.navigation).
 """
 from __future__ import annotations
@@ -24,7 +24,7 @@ def _warm() -> bool:
     return True
 
 
-st.set_page_config(page_title="Document Analyst", page_icon="📄", layout="wide", initial_sidebar_state="collapsed")
+st.set_page_config(page_title="Document Analyst", page_icon=str(Path(__file__).with_name("assets") / "logo.png"), layout="wide", initial_sidebar_state="collapsed")
 ui.inject_css()
 _warm()
 
@@ -33,9 +33,14 @@ pages = [
     st.Page("views/convert.py", title="Convert", icon="📄"),
     st.Page("views/viewer.py", title="Result", icon="📖", url_path="result"),
     st.Page("views/dashboard.py", title="Dashboard", icon="📊"),
-    st.Page("views/guide.py", title="Guide", icon="📘"),
+    st.Page("views/tour.py", title="User guide", icon="🧭", url_path="how-to-use"),
+    st.Page("views/guide.py", title="Options reference", icon="📘", url_path="guide"),
     st.Page("views/docs.py", title="Documentation", icon="📚"),
 ]
 current = st.navigation(pages)          # registers the pages; the sidebar list is hidden by CSS
 ui.topbar(current.title)
+if current.title != "Home":
+    ui.page_art()
 current.run()
+if current.title != "Home":
+    ui.page_foot()
