@@ -123,7 +123,7 @@ st.subheader("Charts")
 c1, c2 = st.columns(2)
 with c1.container(border=True):
     st.markdown("**Documents per day**")
-    st.bar_chart(df.groupby("date").size().rename("documents"), color="#525871", height=200)
+    st.bar_chart(df.groupby("date").size().rename("documents"), color="#1F4A35", height=200)
 with c2.container(border=True):
     st.markdown("**Processing time per day (seconds)**")
     st.bar_chart(df.groupby("date")["seconds"].sum().rename("seconds"), color="#CD9FA0", height=200)
@@ -131,7 +131,7 @@ c3, c4 = st.columns(2)
 with c3.container(border=True):
     st.markdown("**By document type**")
     if len(good):
-        st.bar_chart(good.groupby("doc_type").size().rename("documents"), color="#525871", height=200)
+        st.bar_chart(good.groupby("doc_type").size().rename("documents"), color="#1F4A35", height=200)
     else:
         st.caption("Nothing converted yet in this selection.")
 with c4.container(border=True):

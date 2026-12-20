@@ -35,8 +35,8 @@ LANGS = ["auto", "eng", "ben", "eng+ben"]
 THUMB_W = 150
 
 PALETTES = {
-    "light": dict(bg="#F1E3D6", panel="#F8EBDF", ink="#3E4358", muted="#857C91", accent="#525871", accent_fg="#FBF3EC",
-                  hl="#CD9FA0", line_bg="#F8CCAA", text_bg="#FBF3EC", canvas="#E8D4C2", sel="#CD9FA0"),
+    "light": dict(bg="#FCF4DB", panel="#FFFBEE", ink="#213A2D", muted="#5E6F62", accent="#1F4A35", accent_fg="#FCF4DB",
+                  hl="#9DB88B", line_bg="#F6D9BD", text_bg="#FFFBEE", canvas="#F1EAC9", sel="#9DB88B"),
     "dim": dict(bg="#2A2E3E", panel="#363B4F", ink="#EADFD6", muted="#B9B0C4", accent="#CD9FA0", accent_fg="#2A2E3E",
                 hl="#F2C1A3", line_bg="#4A4F66", text_bg="#2F3447", canvas="#23263A", sel="#F2C1A3"),
 }
