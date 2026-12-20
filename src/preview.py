@@ -47,3 +47,18 @@ def split_blocks(md: str, assets: set[str] | dict) -> list[tuple]:
         i += 1
     flush()
     return out
+
+
+_SLIDE = re.compile(r"^## Slide (\d+)(?::\s*(.*))?$", re.M)
+
+
+def split_slides(md: str) -> tuple[str, list[tuple[int, str, str]]]:
+    """(text before the first slide, [(number, title, body)]) for a converted PowerPoint file."""
+    ms = list(_SLIDE.finditer(md))
+    if not ms:
+        return md, []
+    out = []
+    for i, m in enumerate(ms):
+        end = ms[i + 1].start() if i + 1 < len(ms) else len(md)
+        out.append((int(m.group(1)), (m.group(2) or "").strip(), md[m.end():end].strip()))
+    return md[:ms[0].start()], out

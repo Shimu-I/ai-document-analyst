@@ -1,10 +1,10 @@
-"""Convert: upload, options, results and downloads."""
+"""Convert: upload, options and run. The finished files open on the Result page (one browser-style tab per file)."""
 import os
 import time
 
 import streamlit as st
 
-import result_view
+import result_tabs
 import ui
 from src import history, precheck, service, store
 from src.convert import ACCEPTED
@@ -85,7 +85,7 @@ with left:
                 st.warning(issue[1])
         good = [u for u in (uploads or []) if (u.file_id if hasattr(u, "file_id") else u.name) not in bad]
         if not uploads:
-            st.info("Add files to begin. Each result appears below with its own download button.")
+            st.info("Add files to begin. When the conversion is done, a button under Convert opens the files.")
         if good:
             label = f"Convert {len(good)} file(s)"
         else:
@@ -133,36 +133,38 @@ if run and good and not page_error:
             errors.append((up.name, msg, precheck.advice(500, msg)))
             log_error(up.name, msg, len(data), time.perf_counter() - t0)
     bar.empty()
+    for i in range(len(st.session_state.get("results", []))):            # drop the cached work of the replaced results
+        result_tabs.forget(st.session_state, f"vs{i}")
+    st.session_state["tabs"] = [t for t in st.session_state.get("tabs", []) if isinstance(t, int)]
     st.session_state["results"], st.session_state["errors"] = results, errors
     st.session_state["include_summary"] = include_summary
     st.session_state["ran"] = (len(results), len(errors), time.perf_counter() - t_all)
 
 # ------------------------------------------------------------------ results
+def view_results(tokens):
+    """Open the Result page with these files as tabs."""
+    st.session_state["open_ids"] = tokens
+    st.switch_page("views/viewer.py")
+
+
 ran = st.session_state.get("ran")
+results = st.session_state.get("results", [])
+inc = st.session_state.get("include_summary", False)
 with status_slot:
     if ran and ran[0]:
-        st.success(f"Converted {ran[0]} file(s) in {ui.human_time(ran[2])}." + (f" {ran[1]} failed." if ran[1] else "")
-                   + " Results are below.")
+        st.success(f"Converted {ran[0]} file(s) in {ui.human_time(ran[2])}." + (f" {ran[1]} failed." if ran[1] else ""))
+        saved = store.ids()
+        tokens = [r.get("_id") if r.get("_id") in saved else f"s{i}" for i, r in enumerate(results)]
+        one = len(tokens) == 1
+        if len(results) > 1:
+            st.download_button("⬇️ Download everything (.zip)", service.zip_results(results, inc),
+                               file_name="markdown_files.zip", mime="application/zip", use_container_width=True)
     for name, msg, tip in st.session_state.get("errors", []):
         st.error(f"**{name}**: {msg}\n\n{tip}")
 
-results = st.session_state.get("results", [])
-inc = st.session_state.get("include_summary", False)
-if results:
-    h1, h2 = st.columns([3, 1], vertical_alignment="center")
-    h1.subheader("Results")
-    if len(results) > 1:
-        h2.download_button("⬇️ Download everything (.zip)", service.zip_results(results, inc),
-                           file_name="markdown_files.zip", mime="application/zip", use_container_width=True)
-
-def open_result(token):
-    def go():
-        st.session_state["open_id"] = token
-        st.switch_page("views/viewer.py")
-    return go
-
-
-for idx, r in enumerate(results):
-    key = f"{st.session_state.get('run_id', 0)}_{idx}_{r['filename']}_{r['stats']['size_bytes']}"
-    token = r.get("_id") if r.get("_id") in store.ids() else f"s{idx}"
-    result_view.summary_card(r, key, inc, on_open=open_result(token))
+if ran and ran[0]:
+    # the call to action sits right under the Files card (outside it), in the empty space beside the options
+    with left, st.container(key="viewbar"):
+        if st.button("📖  View the converted file" if one else f"📖  View the {len(tokens)} converted files",
+                     key="view_results", type="primary", use_container_width=True):
+            view_results(tokens)

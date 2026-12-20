@@ -5,11 +5,15 @@ Kept in a module (not in the page script) so the page file stays short.
 from __future__ import annotations
 
 import io
+import json
+import re
 import zipfile
 
 import streamlit as st
+import streamlit.components.v1 as components
 
-from src import compare, sections
+import ui
+from src import compare, preview, sections
 
 
 def _zip(md_name: str, md: str, assets: dict[str, bytes]) -> bytes:
@@ -140,16 +144,128 @@ def select_sections(r: dict, md: str, key: str, assets: dict[str, bytes]) -> Non
 
 
 
+PAGES_AT_A_TIME = 60
+VIEW_HEIGHT = 780
+
+# Runs in a zero-height frame: shows "Page k of N" in the bar that stays at the top of the scrolling area while reading,
+# and scrolls to a page after Previous, Next or the Show list. If it cannot run, the page still works.
+_SCROLL_JS = """<script>
+/* %(stamp)s */
+(function () {
+  var w = window.parent, d = w.document, label = %(label)s, last = %(last)s, tries = 0;
+  function scroller(el) {
+    var c = el.parentElement;
+    while (c && c !== d.body) {
+      var o = w.getComputedStyle(c).overflowY;
+      if ((o === "auto" || o === "scroll") && c.scrollHeight > c.clientHeight + 4) return c;
+      c = c.parentElement;
+    }
+    return null;
+  }
+  function setup() {
+    var rs = Array.prototype.slice.call(d.querySelectorAll(".cmp-rowhead"));
+    var c = rs.length ? scroller(rs[0]) : null;
+    if (!c) { if (tries++ < 50) setTimeout(setup, 100); return; }
+    var bar = d.querySelector(".cmp-sticky");
+    function update() {
+      var top = c.getBoundingClientRect().top + 56, cur = rs[0];
+      for (var i = 0; i < rs.length; i++) { if (rs[i].getBoundingClientRect().top <= top) cur = rs[i]; else break; }
+      if (bar) bar.innerHTML = "<b>" + cur.querySelector("b").textContent + "</b>" + (last ? " of " + last : "");
+    }
+    if (c.__cmpFn) c.removeEventListener("scroll", c.__cmpFn);
+    c.__cmpFn = update; c.addEventListener("scroll", update); update();
+    if (label) {
+      for (var j = 0; j < rs.length; j++) {
+        if (rs[j].textContent.indexOf(label + " \u00b7") === 0) {
+          c.scrollTo({ top: rs[j].getBoundingClientRect().top - c.getBoundingClientRect().top + c.scrollTop - 54, behavior: "smooth" });
+          break;
+        }
+      }
+    }
+  }
+  try { setup(); } catch (e) { }
+})();
+</script>"""
+
+
+def _page_pictures(pdf: bytes, numbers: list[int], key: str) -> dict[int, bytes]:
+    """JPEG pictures of the wanted pages, drawn once and kept for the session."""
+    have = st.session_state.setdefault(f"pgimgs_{key}", {})
+    need = [n for n in numbers if n not in have]
+    if need and pdf:
+        bar = st.progress(0.0, text="Drawing the original pages")
+
+        def report(done, total):
+            bar.progress(done / total, text=f"Drawing the original pages ({done} of {total})")
+
+        have.update(compare.pdf_pages_jpeg(pdf, need, on_page=report))
+        bar.empty()
+    return have
+
+
+def original_pdf(r: dict, key: str) -> bytes:
+    """The original file as a PDF (made once per file with LibreOffice for Word and PowerPoint), or b""."""
+    data, name = r.get("_orig"), r["filename"]
+    pk = f"origpdf_{key}"
+    if pk not in st.session_state:
+        if data and name.lower().endswith((".pdf", ".pptx", ".docx")):
+            with st.spinner("Preparing the original file for display"):
+                st.session_state[pk] = compare.as_pdf(data, name) or b""
+        else:
+            st.session_state[pk] = b""
+    return st.session_state[pk]
+
+
+def preview_cards(r: dict, md: str, key: str, assets: dict[str, bytes], show_orig: bool) -> bool:
+    """Slide-by-slide preview: a card per slide (rendered Markdown left, the original slide right).
+    Returns False when the file has no slides, so the caller shows the plain preview."""
+    head, slides = preview.split_slides(md)
+    if not slides:
+        return False
+    pdf = original_pdf(r, key) if (r.get("_orig") and r["filename"].lower().endswith(".pptx")) else b""
+    pics_on = bool(pdf) and st.toggle("Show the original slide beside the text", value=True, key=f"slidepics_{key}")
+    lk = f"prevlimit_{key}"
+    limit = st.session_state.get(lk, 12)
+    shown = slides[:limit]
+    pics = _page_pictures(pdf, [n for n, _, _ in shown], key) if pics_on else {}
+    if head.strip():
+        ui.render_markdown(head, assets, show_original=show_orig)
+    with st.container(key="prevcards"):
+        for idx, (n, title, body) in enumerate(shown):
+            with st.expander(f"Slide {n}: {title}" if title else f"Slide {n}", expanded=idx == 0):
+                if pics_on and pics.get(n):
+                    left, right = st.columns(2, gap="medium")
+                else:
+                    left, right = st.container(), None
+                with left:
+                    if body:
+                        ui.render_markdown(body, assets, show_original=show_orig)
+                    else:
+                        st.caption("This slide has no text of its own.")
+                if right is not None:
+                    right.image(pics[n], use_container_width=True)
+    if len(slides) > limit:
+        st.button(f"Show the next {min(12, len(slides) - limit)} slides ({len(slides) - limit} more)", key=f"prevmore_{key}",
+                  use_container_width=True, on_click=lambda: st.session_state.__setitem__(lk, limit + 12))
+    return True
+
+
 def compare_view(r: dict, key: str) -> None:
+    """Markdown on the left, the original on the right, page by page in one scrolling area (like a PDF viewer)."""
     data, name = r.get("_orig"), r["filename"]
     if not data or not compare.supported(name):
         st.info("The side-by-side check is available for PDF, Word, PowerPoint, Excel, CSV and plain text files.")
         return
+    low = name.lower()
+    pdf = original_pdf(r, key)
     rk = f"cmp_{key}"
     if rk not in st.session_state:
         pages = tuple(r["page_range"]) if r.get("page_range") else None
         with st.spinner("Reading the original file again"):
-            st.session_state[rk] = compare.compare(data, name, r["markdown"], pages)
+            if low.endswith(".docx") and pdf:             # Word has no page numbers of its own: use the drawn pages
+                st.session_state[rk] = compare.compare(pdf, "original.pdf", r["markdown"], None)
+            else:
+                st.session_state[rk] = compare.compare(data, name, r["markdown"], pages)
     rep = st.session_state[rk]
     units = rep.units
     miss_total = rep.total - rep.found
@@ -165,7 +281,7 @@ def compare_view(r: dict, key: str) -> None:
     if not units:
         return
     st.markdown('<span class="chip add">yellow</span> in the Markdown but not found in the original &nbsp; '
-                '<span class="chip miss">red</span> in the original but not found in the Markdown (Text tab, right) &nbsp; '
+                '<span class="chip miss">red</span> in the original but not found in the Markdown (Text view of the original) &nbsp; '
                 'Headings, picture descriptions and OCR text added by the converter are not marked.',
                 unsafe_allow_html=True)
     if (r.get("stats") or {}).get("headers_footers_removed"):
@@ -174,17 +290,30 @@ def compare_view(r: dict, key: str) -> None:
     def weak(u):
         return u.coverage < 0.98 and u.words > 0
 
-    sk, ok = f"cmpsel_{key}", f"cmponly_{key}"
+    has_pics = bool(pdf) and all(u.number for u in units)
+    o0, o1, o2 = st.columns([1.1, 1, 1.1], vertical_alignment="center")
+    as_preview = o0.radio("Show the Markdown as", ["Text (marked)", "Preview"], horizontal=True,
+                          key=f"cmpmd_{key}", help="Text marks the words that differ; Preview shows the Markdown "
+                          "the way it looks once rendered (headings, lists, tables, pictures).") == "Preview"
     only = False
     if len(units) > 1 and any(weak(u) for u in units):
-        only = st.checkbox("Only the pages with differences", key=ok)
+        only = o1.checkbox("Only the pages with differences", key=f"cmponly_{key}")
+    as_picture = True
+    if has_pics:
+        as_picture = o2.radio("Show the original as", ["Page picture", "Text"], horizontal=True, key=f"cmpview_{key}") == "Page picture"
     shown = [i for i, u in enumerate(units) if (weak(u) or not only)] or list(range(len(units)))
+
+    sk, jk, lk = f"cmpsel_{key}", f"cmpjump_{key}", f"cmplimit_{key}"
     if sk not in st.session_state or st.session_state[sk] not in shown:
-        st.session_state[sk] = min(shown, key=lambda i: units[i].coverage) if any(weak(u) for u in units) else shown[0]
+        st.session_state[sk] = shown[0]
+
+    def ask_jump():
+        st.session_state[jk] = True
 
     def step(delta):
         pos = shown.index(st.session_state[sk]) + delta
         st.session_state[sk] = shown[max(0, min(len(shown) - 1, pos))]
+        st.session_state[jk] = True
 
     n1, n2, n3 = st.columns([1, 4, 1], vertical_alignment="bottom")
     n1.button("◀ Previous", key=f"prev_{key}", on_click=step, args=(-1,), use_container_width=True)
@@ -194,43 +323,54 @@ def compare_view(r: dict, key: str) -> None:
         u = units[i]
         return f"{u.label} · {u.coverage * 100:.0f}% found" + ("  ⚠" if weak(u) else "")
 
-    n2.selectbox("Show", shown, format_func=label, key=sk)
-    u = units[st.session_state[sk]]
+    n2.selectbox("Go to", shown, format_func=label, key=sk, on_change=ask_jump)
+    current = st.session_state[sk]
+    pos = shown.index(current)
+    limit = max(st.session_state.get(lk, PAGES_AT_A_TIME), pos + 10)
+    st.session_state[lk] = limit
+    visible = shown[:limit]
 
-    left, right = st.columns(2, gap="medium")
-    with left:
-        st.markdown('<div class="pane-title">Markdown (extracted)</div>', unsafe_allow_html=True)
-        with st.container(height=620, border=True):
-            if u.markdown_html.strip():
-                st.markdown(f'<div class="cmp-text">{u.markdown_html}</div>', unsafe_allow_html=True)
-            else:
-                st.caption("No Markdown text belongs to this page. It may hold only a picture, or its text was placed "
-                           "on a neighbouring page.")
-    with right:
-        st.markdown('<div class="pane-title">Original file</div>', unsafe_allow_html=True)
-        pk = f"origpdf_{key}"
-        if pk not in st.session_state:
-            with st.spinner("Drawing the original pages"):
-                st.session_state[pk] = compare.as_pdf(data, name) or b""
-        pdf = st.session_state[pk]
-        number = u.number
-        with st.container(height=620, border=True):
-            if pdf and not number:                          # Word: no page numbers in the text, so the page is picked
-                total = compare.pdf_page_count(pdf)
-                number = st.number_input("Page of the original", min_value=1, max_value=max(total, 1), value=1,
-                                         key=f"pgpick_{key}") if total else 0
-            png = compare.pdf_page_png(pdf, int(number)) if (pdf and number) else None
-            if png:
-                t_img, t_txt = st.tabs(["Page picture", "Text"])
-                with t_img:
-                    st.image(png)
-                with t_txt:
+    pics = _page_pictures(pdf, [units[i].number for i in visible], key) if (has_pics and as_picture) else {}
+
+    h1, h2 = st.columns(2, gap="medium")
+    h1.markdown(f'<div class="pane-title">Markdown ({"preview" if as_preview else "extracted"})</div>', unsafe_allow_html=True)
+    h2.markdown('<div class="pane-title">Original file</div>', unsafe_allow_html=True)
+    with st.container(height=VIEW_HEIGHT, border=True, key="cmpscroll"):
+        st.markdown(f'<div class="cmp-sticky">{len(shown)} {"page" if len(shown) == 1 else "pages"} · scroll to read</div>',
+                    unsafe_allow_html=True)
+        for i in visible:
+            u = units[i]
+            pct = "picture only" if u.words == 0 else f"{u.coverage * 100:.0f}% found"
+            st.markdown(f'<div class="cmp-rowhead{" weak" if weak(u) else ""}"><b>{u.label}</b> · {pct}</div>', unsafe_allow_html=True)
+            left, right = st.columns(2, gap="medium")
+            with left:
+                if as_preview and u.markdown.strip():
+                    with st.container(key=f"cmprender_{key}_{i}"):
+                        ui.render_markdown(u.markdown, r.get("_assets") or {})
+                elif u.markdown_html.strip():
+                    st.markdown(f'<div class="cmp-text">{u.markdown_html}</div>', unsafe_allow_html=True)
+                else:
+                    st.caption("No Markdown text belongs to this page. It may hold only a picture, or its text was "
+                               "placed on a neighbouring page.")
+            with right:
+                if as_picture and pics.get(u.number):
+                    st.image(pics[u.number], use_container_width=True)
+                else:
                     st.markdown(f'<div class="cmp-text">{u.original_html}</div>', unsafe_allow_html=True)
-            else:
-                if name.lower().endswith((".pptx", ".docx")):
-                    st.caption("The page picture needs LibreOffice (sudo apt install libreoffice-impress "
-                               "libreoffice-writer). The text of the original is shown instead.")
-                st.markdown(f'<div class="cmp-text">{u.original_html}</div>', unsafe_allow_html=True)
+    if len(shown) > limit:
+        st.button(f"Load the next {min(PAGES_AT_A_TIME, len(shown) - limit)} pages ({len(shown) - limit} more)",
+                  key=f"more_{key}", use_container_width=True,
+                  on_click=lambda: st.session_state.__setitem__(lk, limit + PAGES_AT_A_TIME))
+    if low.endswith((".pptx", ".docx")) and not pdf:
+        st.caption("The page pictures need LibreOffice (sudo apt install libreoffice-impress libreoffice-writer). "
+                   "The text of the original is shown instead.")
+
+    target = units[current].label if st.session_state.pop(jk, False) else ""
+    first = units[0]
+    last = f"{units[-1].number}" if first.number else ""
+    stamp = f"{key}-{len(visible)}-{as_picture}-{only}-{as_preview}"
+    with st.container(key="cmpfx"):
+        components.html(_SCROLL_JS % {"stamp": stamp, "label": json.dumps(target), "last": json.dumps(last)}, height=0)
     with st.expander(f"Words not found in the Markdown (whole file: {miss_total:,})"):
         st.write(", ".join(f"{w} ×{n}" if n > 1 else w for w, n in rep.missing) if rep.missing else "None.")
     with st.expander("Words only in the Markdown"):

@@ -41,6 +41,7 @@ class UnitReport:
     missing: list[str]
     original_html: str = ""
     markdown_html: str = ""
+    markdown: str = ""          # the raw Markdown of this page, for the rendered preview
 
 
 @dataclass
@@ -288,7 +289,7 @@ def compare(data: bytes, filename: str, markdown: str, pages: tuple[int, int] | 
         um_missing = _diff(uo, um)
         cov = 1.0 if n == 0 else 1 - sum(um_missing.values()) / n
         reports.append(UnitReport(u.label, u.number, n, cov, [w for w, _ in um_missing.most_common(40)],
-                                  _mark_original(u.text, um), _mark_markdown(region, uo)))
+                                  _mark_original(u.text, um), _mark_markdown(region, uo), region))
     return Report(total, found, 1.0 if total == 0 else found / total,
                   miss.most_common(60), add.most_common(60), reports)
 
@@ -304,6 +305,29 @@ def pdf_page_png(data: bytes, number: int, scale: float = 1.4) -> bytes | None:
         return buf.getvalue()
     except Exception:
         return None
+
+
+def pdf_pages_jpeg(pdf: bytes, numbers, scale: float = 1.3, quality: int = 80, on_page=None) -> dict[int, bytes]:
+    """Several pages of a PDF as small JPEG pictures, opening the file once. ``on_page(done, total)`` reports progress.
+    A page that cannot be drawn is left out."""
+    out: dict[int, bytes] = {}
+    numbers = list(numbers)
+    try:
+        import pypdfium2 as pdfium
+        doc = pdfium.PdfDocument(pdf)
+    except Exception:
+        return out
+    for i, n in enumerate(numbers, 1):
+        try:
+            img = doc[n - 1].render(scale=scale).to_pil().convert("RGB")
+            buf = io.BytesIO()
+            img.save(buf, "JPEG", quality=quality, optimize=True)
+            out[n] = buf.getvalue()
+        except Exception:
+            pass
+        if on_page:
+            on_page(i, len(numbers))
+    return out
 
 
 def as_pdf(data: bytes, filename: str) -> bytes | None:
