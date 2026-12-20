@@ -10,13 +10,11 @@ venv/
 build/
 dist/
 .streamlit/secrets.toml
-# your own converted files
+# converted files made while trying the tool
 *.converted.md
-.venv/
-.update_backup_*/
+
+# update packages (apply_update scripts, zips, backups) are only for installing, never committed
+apply_update_v*.sh
+ai-document-analyst_v*.zip
 .update_log
-apply_update*.sh
-ai-document-analyst*.zip
-ai-document-analyst_v*/
-__pycache__/
-.pytest_cache/
+.update_backup_*/
