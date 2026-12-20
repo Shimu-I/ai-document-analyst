@@ -9,7 +9,7 @@
 - **ML / AI:** Tesseract OCR, pdfplumber; optional Ollama summaries
 - **Data & Storage:** SQLite
 - **Deployment & Tooling:** Streamlit, Tkinter, FastAPI, Docker, unittest/pytest
-- **Demo:** [preview.png](preview.png)
+- **Demo:** [Home page picture](docs/assets/ui_home.png)
 
 ## 01. Overview
 Built a local Python tool converting PDF, Office, image and data files to compact Markdown for AI chats, cutting estimated tokens 49% on a sample.
