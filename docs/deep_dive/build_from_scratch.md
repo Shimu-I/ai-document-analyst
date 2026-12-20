@@ -612,7 +612,7 @@ file, tables, time or OCR confidence), the summary, warnings, a download button,
 tables, list items). LibreOffice renders DOCX to PDF and recalculates the spreadsheet, so the samples are realistic files from a real office suite. Synthetic text
 means exact ground truth and no privacy problems. The cost: results measured on them say little about arbitrary real documents.
 
-### Unit tests (`unittest`, 179 tests)
+### Unit tests (`unittest`, 189 tests)
 
 Cover each converter, the analysis, the AI clients (with stub servers, no network), the service and the CLI. Image tests skip themselves when Tesseract is missing,
 API tests when FastAPI is missing. Rule: **every bug found by hand becomes a test first**, then a fix.

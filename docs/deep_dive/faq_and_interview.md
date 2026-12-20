@@ -41,7 +41,7 @@ The code is plain Python and should work, but it was only run on Linux. Tesserac
 JSON, YAML, XML, TOML, plain text and source code are already text, so a folder scan skips them. Naming such a file explicitly converts it.
 
 **Where are the tests, and how are they run?**
-`pytest -q` runs the unit tests (179 pass, 1 skipped when FastAPI is missing). `python scripts/corner_cases.py` runs 49 awkward inputs. `python scripts/evaluate_fidelity.py` compares against markitdown. See [testing and reproduction](testing_and_reproduction.md).
+`pytest -q` runs the unit tests (189 pass, 1 skipped when FastAPI is missing). `python scripts/corner_cases.py` runs 49 awkward inputs. `python scripts/evaluate_fidelity.py` compares against markitdown. See [testing and reproduction](testing_and_reproduction.md).
 
 ## Part 2 - Interview and presentation questions
 

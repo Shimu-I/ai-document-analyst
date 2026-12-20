@@ -17,7 +17,7 @@ flowchart TD
     F --> G["Run the tool on samples"]
     G --> H["Repeat the measurements"]
     H --> I["Compare with the<br/>expected values below"]
-    E -. "179 tests, 1 skipped" .-> I
+    E -. "189 tests, 1 skipped" .-> I
 ```
 
 ## Step 1 - Clean environment
@@ -37,8 +37,8 @@ Versions used while building: Python 3.13, Tesseract 5.x, Ubuntu Linux. Newer ve
 ## Step 2 - Tests
 
 ```bash
-python -m unittest discover -s tests -t .       # Ran 179 tests ... OK (skipped=1)
-python -m pytest -q                             # 179 passed, 1 skipped
+python -m unittest discover -s tests -t .       # Ran 189 tests ... OK (skipped=1)
+python -m pytest -q                             # 189 passed, 1 skipped
 python scripts/corner_cases.py                  # 49 passed, 0 failed, 0 skipped
 ```
 

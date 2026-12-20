@@ -10,7 +10,8 @@
 
 <p align="center">
   <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-blue">
-  <img alt="Tests 179 passing" src="https://img.shields.io/badge/tests-179%20passing-brightgreen">
+  <a href="https://github.com/Shimu-I/ai-document-analyst/actions/workflows/tests.yml"><img alt="Tests workflow status" src="https://github.com/Shimu-I/ai-document-analyst/actions/workflows/tests.yml/badge.svg"></a>
+  <img alt="194 tests" src="https://img.shields.io/badge/tests-194-brightgreen">
   <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-green">
 </p>
 
@@ -18,14 +19,21 @@
 
 The picture above is real tool output: a generated slide picture on the left, the Markdown returned by `src/slides.py` on the right (`scripts/make_preview.py` rebuilds it). No hosted demo exists yet; the app runs locally (see [Usage](#usage)).
 
-<p align="center"><img src="docs/assets/ui_home.png" alt="Web app Home page: top navigation, headline and the slide-to-Markdown card" width="100%"></p>
-<p align="center"><sub>Web app Home page in the light theme (screenshot of the running app).</sub></p>
+<p align="center"><img src="docs/assets/ui_home.png" alt="Web app Home page in the light theme: floating top bar, headline and the tilted slide-to-Markdown window" width="100%"></p>
+<p align="center"><sub>Web app Home page in the light theme (cream, sage and deep green). Rendered from the page's own HTML and CSS (<code>scripts/make_home_shots.py</code>), with the entrance animation finished; a screenshot of the running app is still to be added.</sub></p>
 
 <p align="center"><img src="docs/assets/ui_home_dim.png" alt="Web app Home page in Dim mode" width="100%"></p>
-<p align="center"><sub>The same page in Dim mode. This one is rendered from the page's own HTML and CSS (<code>scripts/make_home_dim.py</code>); a screenshot of the running app in Dim mode is still to be added.</sub></p>
+<p align="center"><sub>The same page in Dim mode (same script).</sub></p>
 
 ## Key Features
 
+- **Modern, animated interface:** cream, sage and deep-green look with a floating top bar, an animated hero (floating file icons, tilted window that follows the mouse), background art on every page, button-style navigation and a Dim mode.
+- **Slide cards in the preview:** a PowerPoint file previews as one card per slide, rendered Markdown beside the original slide.
+- **Markdown as text or preview:** in the side-by-side check the left side switches between the marked text and the rendered Markdown.
+- **Tabs and a page viewer:** converted files open as browser-style tabs; the side-by-side check scrolls through every page like a PDF viewer, Markdown left and the original page right.
+- **New logo:** a deep-green tile with a document and the Markdown mark, used in the top bar, the Home footer and as the browser tab icon.
+- **Diagram slides stay organised:** in PPTX, boxes joined by arrows become a flow (`**Client** → **API** → **Service**`), side-by-side columns are read left then right, bold lines become headings, and nothing is dropped.
+- **Interactive guide:** a guided tour with step-by-step goals and small pictures of each screen, in its own page.
 - **Many formats, one result:** PDF, DOCX, XLSX, PPTX, CSV, images, JSON, YAML, TOML, XML, HTML, notebooks and code.
 - **Slides saved as pictures:** OCR text keeps bullets, nesting and headings; English and Bengali (`--lang auto`).
 - **Pictures in decks, cleaned up:** icons up to 300 px are skipped, repeated pictures are saved once, OCR noise (stray letters, Bengali fragments in English diagrams) is dropped, and each saved picture gets a one-line description made from its pixels.
@@ -49,7 +57,7 @@ Method: the tool and Microsoft `markitdown` (baseline) convert generated sample 
 | Headings recovered, 3 sample PDFs | 0 of 22 (markitdown) | 22 of 22 |
 | Word recall, scanned PDF | 0% (markitdown has no OCR) | 99.1% |
 | Estimated tokens, 40-record JSON | 1,416 (minified) | 716 |
-| Automated checks | n/a | 179 tests and 49 corner cases pass |
+| Automated checks | n/a | 194 tests and 49 corner cases pass |
 
 Caveats: samples are small and generated, and the rules were tuned on them. Savings against a chatbot's own file reader were not measured.
 
@@ -79,11 +87,12 @@ A converter chosen by file type returns a shared `ConvertedDocument`. `src/analy
 
 ```text
 ai-document-analyst/
-├── src/            convert/ (pdf, office, image, picture_ocr ...), analyze/, llm/, service.py, slides.py, cli.py
-├── app/            streamlit_app.py, landing.py, ui.py, views/, desktop.py
+├── src/            convert/ (pdf, office, pptx_layout, image, picture_ocr ...), analyze/, llm/, service.py, slides.py, cli.py
+├── app/            streamlit_app.py, landing.py, ui.py, brand.py (logo), tour.py, result_tabs.py, views/, assets/ (logo, background pictures), desktop.py
 ├── api/main.py     FastAPI
-├── scripts/        evaluate_fidelity.py, corner_cases.py, make_preview.py, run_desktop.sh
-├── tests/          179 tests
+├── scripts/        evaluate_fidelity.py, corner_cases.py, make_preview.py, make_home_shots.py, run_desktop.sh
+├── tests/          194 tests
+├── .github/        workflows/tests.yml (runs the tests on every push)
 ├── data/samples/   generated documents and expected content
 ├── docs/           16 numbered documents, portfolio case study, deep_dive/, assets/
 └── preview.png, PORTFOLIO.md, CHANGELOG.md, LICENSE
@@ -119,12 +128,12 @@ Each run returns Markdown plus document type, summary, outline, token estimate a
 ## Reproduce Results
 
 ```bash
-python -m unittest discover -s tests -t .      # expected: Ran 179 tests ... OK (skipped depends on installed programs)
+python -m unittest discover -s tests -t .      # expected: Ran 194 tests ... OK (skipped depends on installed programs)
 python scripts/corner_cases.py                 # expected: 49 passed, 0 failed
 python scripts/evaluate_fidelity.py            # fidelity table (markitdown column appears if it is installed)
 ```
 
-No random components, so no seed. Tests take about 10 to 15 seconds on the build machine.
+No random components, so no seed. Tests take about 10 to 25 seconds on the build machine. The same checks run on GitHub for every push (`.github/workflows/tests.yml`, Python 3.11 and 3.12).
 
 ## Failure Cases
 

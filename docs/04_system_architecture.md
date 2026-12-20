@@ -94,6 +94,7 @@ Dependencies point one way. The converters do not know about analysis. The front
 | `src/history.py` | 110 | SQLite record of conversions |
 | `src/store.py` | 70 | Saved results on disk (text, pictures, copy of the file) so a result can be opened again |
 | `app/result_view.py`, `app/views/viewer.py` | 150 | Summary card and the Result page with its section buttons |
+| `app/tour.py`, `app/views/tour.py` | 190 | Interactive guide: steps, screen mock-ups and the page |
 | `src/sections.py` | 60 | Sections of the Markdown, References off by default, joining, no-pictures variant |
 | `src/compare.py` | 280 | Plain re-reading of the original and word comparison with the Markdown |
 | `app/result_tools.py` | 140 | Select & save and Compare tabs of the Convert page |

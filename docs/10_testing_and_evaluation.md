@@ -4,7 +4,7 @@ Three kinds of checks protect the project:
 
 ```mermaid
 flowchart TB
-    subgraph L1["Unit and integration tests - 179 tests"]
+    subgraph L1["Unit and integration tests - 189 tests"]
         t1["Each converter, analysis, service, CLI, history"]
     end
     subgraph L2["Corner cases - 49 cases"]
@@ -18,7 +18,9 @@ flowchart TB
 
 ## 1. Unit and integration tests
 
-Run: `python -m unittest discover -s tests -t .` or `python -m pytest -q`. Result: **179 tests run, all pass, 1 skipped** (the API test class is skipped when FastAPI or httpx is not installed).
+Every push and pull request also runs the tests on GitHub (`.github/workflows/tests.yml`: Tesseract with Bengali, LibreOffice, Python 3.11 and 3.12, then `pytest` and `scripts/corner_cases.py`). The workflow was written without a way to run it here, so its first run may need a small fix.
+
+Run: `python -m unittest discover -s tests -t .` or `python -m pytest -q`. Result: **189 tests run, all pass, 1 skipped** (the API test class is skipped when FastAPI or httpx is not installed).
 
 | File | Tests | What it covers |
 |---|---:|---|
@@ -30,6 +32,8 @@ Run: `python -m unittest discover -s tests -t .` or `python -m pytest -q`. Resul
 | `test_service_cli.py` | 6 | Service error codes, zip, CLI exit codes, API (skipped without FastAPI) |
 | `test_app_pages.py` | 3 | Page scripts avoid forms that Streamlit cannot read statement by statement (backslash continuation, bare conditional statements) |
 | `test_picture_cleanup.py` | 7 | Icons skipped, repeated pictures saved once, OCR noise filter, picture descriptions, output file name |
+| `test_result_tabs.py` | 6 | Result page tabs (add, close, short names, forgetting cached work) and the page-picture renderer |
+| `test_tour.py` | 4 | Interactive guide: tasks and steps complete, targets exist, marked part outlined, impersonal wording |
 | `test_store.py` | 5 | Saved results: id from the history, round trip, large originals, removal with the history |
 | `test_choose_and_check.py` | 29 | Page range (PDF, PPTX, errors), sections and reference defaults, no-pictures variant, comparison (match, lost text, added text, reading order, split words, soft line break) |
 | `test_bgcache.py` | 4 | A slow status check never blocks; old value served while refreshing; errors keep the default |
