@@ -18,3 +18,6 @@ apply_update_v*.sh
 ai-document-analyst_v*.zip
 .update_log
 .update_backup_*/
+
+# mock-ups, inspiration pictures and original icon files: local only
+design-references/
