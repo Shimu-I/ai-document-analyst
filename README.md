@@ -77,6 +77,7 @@ ai-document-analyst/
 ├── api/main.py     FastAPI
 ├── scripts/        evaluate_fidelity.py, corner_cases.py, make_home_shots.py, clean_update_files.sh, run_desktop.sh
 ├── tests/          194 tests
+├── design-references/  local only (git-ignored): mock-ups, inspiration and original icon files
 ├── .github/        workflows/tests.yml (runs the tests on every push)
 ├── data/samples/   generated documents and expected content
 ├── docs/           16 numbered documents, portfolio case study, deep_dive/, assets/

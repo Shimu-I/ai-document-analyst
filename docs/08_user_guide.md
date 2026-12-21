@@ -52,7 +52,7 @@ The top bar has five pages, a small **model chip** and a **Dim / Light** switch.
 
 3. Press **Convert**. A progress bar runs; each file gets a card.
 
-On a wide screen the page is a two-column workspace: **Files** (with the Convert button) on the left, **Options** on the right, grouped under *Output* and *Save tokens* with *Advanced* folded away. Results appear below.
+The page reads from top to bottom: **Files** with the Convert button, the result notice with the **View the converted file** button, then **Options** as four cards: *Output* and *Advanced* on the left, *Part of the file* (with *Save tokens*) and *Notes* on the right.
 4. Read the card: type, summary, metrics, notes.
 5. Download: **Download .md**, or **.md + images (.zip)** when images were saved. For several files there is one **Download everything (.zip)**.
 
