@@ -1,7 +1,10 @@
 """Shared look and small helpers for every page of the web app."""
 from __future__ import annotations
 
+import base64
+import functools
 import re
+from pathlib import Path
 
 import streamlit as st
 
@@ -122,29 +125,45 @@ p, li { line-height: 1.65; }
 [class*="st-key-tabpair_"] [data-testid="stColumn"]:last-child button:hover p { color: #fff !important; }
 /* radio pills: hide the round dot in any Streamlit version */
 .st-key-viewnav [data-testid="stRadio"] label > div:not(:has(p)), .st-key-tourtask [data-testid="stRadio"] label > div:not(:has(p)) { display: none !important; }
-/* page auto-play bar: a clearly visible panel with a big glossy Play button */
-.st-key-autoplay { background: linear-gradient(135deg, #1F4A35 0%, #2E694B 100%); border: 0; border-radius: 20px; padding: 1rem 1.3rem !important;
-    margin: .6rem 0 1rem; box-shadow: 0 12px 28px rgba(31,74,53,.35); position: relative; }
-.st-key-autoplay::before { content: "AUTO-PLAY"; position: absolute; top: -.7rem; left: 1.2rem; background: #F6D9BD; color: #1F4A35; font-size: .72rem;
-    font-weight: 800; letter-spacing: .12em; padding: .22rem .7rem; border-radius: 999px; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
-.st-key-autoplay label p, .st-key-autoplay [data-testid="stWidgetLabel"] p { color: #FFFBEE !important; font-weight: 600; }
-.st-key-autoplay [data-testid="stCaptionContainer"], .st-key-autoplay [data-testid="stCaptionContainer"] p { color: rgba(255,251,238,.82) !important; }
-.st-key-autoplay [data-testid="stSliderThumbValue"], .st-key-autoplay [data-testid="stTickBarMin"], .st-key-autoplay [data-testid="stTickBarMax"] { color: #FFFBEE !important; }
-[class*="st-key-apgo_"] button, [class*="st-key-apstop_"] button { position: relative; overflow: hidden; min-height: 3.6rem; border-radius: 999px !important;
-    font-size: 1.15rem; border: 1px solid rgba(255,255,255,.55) !important; }
-[class*="st-key-apgo_"] button { background: linear-gradient(180deg, #FFF6D6 0%, #F6D9BD 48%, #E9B987 52%, #F3CFA3 100%) !important;
-    box-shadow: inset 0 2px 0 rgba(255,255,255,.9), inset 0 -3px 6px rgba(150,90,30,.25), 0 8px 18px rgba(0,0,0,.3) !important;
-    animation: vr-ring 2.2s ease-out infinite; }
-[class*="st-key-apgo_"] button p { color: #1F4A35 !important; font-weight: 800 !important; font-size: 1.2rem !important; }
-[class*="st-key-apstop_"] button { background: linear-gradient(180deg, #F7A99B 0%, #D8584A 50%, #C5473A 52%, #D8584A 100%) !important;
-    box-shadow: inset 0 2px 0 rgba(255,255,255,.6), 0 8px 18px rgba(0,0,0,.3) !important; }
-[class*="st-key-apstop_"] button p { color: #fff !important; font-weight: 800 !important; font-size: 1.2rem !important; }
-[class*="st-key-apgo_"] button::before, [class*="st-key-apstop_"] button::before { content: ""; position: absolute; left: 6%; right: 6%; top: 5%; height: 42%;
-    border-radius: 999px; background: linear-gradient(180deg, rgba(255,255,255,.75), rgba(255,255,255,0)); pointer-events: none; }
-[class*="st-key-apgo_"] button::after { content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 35%; pointer-events: none;
-    background: linear-gradient(100deg, transparent, rgba(255,255,255,.7), transparent); transform: skewX(-20deg); animation: vr-shine 2.6s ease-in-out infinite; }
-[class*="st-key-apgo_"] button:hover { scale: 1.03; }
-@media (prefers-reduced-motion: reduce) { [class*="st-key-apgo_"] button, [class*="st-key-apgo_"] button::after { animation: none !important; } }
+/* Convert page: option cards with an icon title and a faint corner picture, tidy dropzone, green hint */
+.pagehead.sub { border-left: 0; padding-left: 0; margin: 1.2rem 0 .6rem; }
+.pagehead.sub h2 { font-family: var(--serif); font-size: 1.7rem; color: var(--concrete); margin: 0; }
+.pagehead.sub p { color: var(--muted); margin: .1rem 0 0; }
+.tick.tile { width: 76px; height: 76px; border-radius: 22px; background: linear-gradient(145deg, #2E694B, #1F4A35); }
+.cardtitle { display: flex; align-items: center; gap: .7rem; font-family: var(--serif); font-size: 1.3rem; font-weight: 700; color: var(--concrete); margin-bottom: .6rem; }
+.cardtitle .ci { width: 38px; height: 38px; border-radius: 12px; background: #D7E6C9; color: #1F4A35; display: flex; align-items: center; justify-content: center; flex: none; }
+[class*="st-key-optcard_"] { position: relative; overflow: hidden; background: var(--card); border: 1px solid var(--line) !important; border-radius: 20px !important;
+    box-shadow: 0 6px 18px var(--shadow); padding: 1.1rem 1.3rem 1.2rem !important; margin-bottom: .6rem; }
+[class*="st-key-optcard_"] .deco { position: absolute !important; right: -14px; bottom: -22px; color: rgba(95,127,90,.16); pointer-events: none; z-index: 0; }
+[class*="st-key-optcard_"] > div { position: relative; z-index: 1; }
+[class*="st-key-optcard_"] .deco { z-index: 0; }
+.herohead { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.herohead .herofig { height: 170px; width: auto; margin: -.6rem 6% -.6rem 0; filter: drop-shadow(0 12px 18px rgba(31,74,53,.22)); animation: herofloat 6s ease-in-out infinite; }
+@keyframes herofloat { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
+@media (max-width: 800px) { .herohead .herofig { display: none; } }
+@media (prefers-reduced-motion: reduce) { .herohead .herofig { animation: none; } }
+[class*="st-key-optcard_"] .deco.pic { right: 14px; bottom: auto; top: 50%; transform: translateY(-50%); opacity: 1; z-index: 0; }
+[class*="st-key-optcard_"] .deco.pic img { width: 132px; height: auto; display: block; filter: drop-shadow(0 8px 12px rgba(31,74,53,.18)); }
+.st-key-optcard_output, .st-key-optcard_part, .st-key-optcard_advanced { padding-right: 10rem !important; }
+@media (max-width: 1100px) { [class*="st-key-optcard_"] .deco.pic { display: none; } .st-key-optcard_output, .st-key-optcard_part, .st-key-optcard_advanced { padding-right: 1.3rem !important; } }
+[data-testid="stFileUploaderDropzoneInstructions"] small { display: none !important; }
+[data-testid="stFileUploaderDropzoneInstructions"] span { font-weight: 600; color: var(--concrete); }
+[data-testid="stFileUploaderDropzone"] { padding: 1.4rem 1.2rem; }
+[data-testid="stAlert"]:has([data-testid="stAlertContentInfo"]), [data-testid="stAlertContainer"]:has([data-testid="stAlertContentInfo"]) { background: #E9F1DB !important; color: var(--concrete) !important; border-radius: 12px; }
+[data-testid="stAlertContentInfo"], [data-testid="stAlertContentInfo"] p { color: var(--concrete) !important; }
+/* page auto-play bar: a light card, a clear green Play button, a speed selector */
+.st-key-autoplay { background: var(--card); border: 1px solid var(--line); border-left: 8px solid var(--solid); border-radius: 18px; padding: .9rem 1.3rem !important;
+    margin: .6rem 0 1rem; box-shadow: 0 8px 22px var(--shadow); }
+.st-key-autoplay [data-testid="stCaptionContainer"], .st-key-autoplay [data-testid="stCaptionContainer"] p { color: var(--muted) !important; }
+[class*="st-key-apgo_"] button, [class*="st-key-apstop_"] button { min-height: 3.4rem; border-radius: 14px !important; font-size: 1.1rem; }
+[class*="st-key-apgo_"] button { background: linear-gradient(180deg, #2E694B, #1F4A35) !important; border: 1px solid #1F4A35 !important;
+    box-shadow: 0 6px 16px rgba(31,74,53,.35), inset 0 1px 0 rgba(255,255,255,.25) !important; }
+[class*="st-key-apgo_"] button p { color: #FFFFFF !important; font-weight: 800 !important; font-size: 1.15rem !important; }
+[class*="st-key-apstop_"] button { background: linear-gradient(180deg, #E06B5C, #C5473A) !important; border: 1px solid #B5483A !important;
+    box-shadow: 0 6px 16px rgba(181,72,58,.35) !important; }
+[class*="st-key-apstop_"] button p { color: #FFFFFF !important; font-weight: 800 !important; font-size: 1.15rem !important; }
+[class*="st-key-apgo_"] button:hover, [class*="st-key-apstop_"] button:hover { translate: 0 -2px; }
+.st-key-view_results { max-width: 640px; margin: 0 auto; }
 /* slide cards on the Preview: accent edge, serif title, open and close with the arrow */
 .st-key-prevcards [data-testid="stExpander"] details { background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--rose);
     border-radius: 16px; box-shadow: 0 4px 14px var(--shadow); margin-bottom: .55rem; }
@@ -470,12 +489,62 @@ def topbar(current: str) -> None:
     st.markdown('<hr class="topline">', unsafe_allow_html=True)
 
 
-def page_title(title: str, subtitle: str = "", tick: bool = False) -> None:
+_ICON = {
+    "image": '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.7"/><path d="M4 17l5-4.5 3.5 3 3-3L20 17"/>',
+    "part": '<path d="M6 3.5h8l4 4V20.5H6z"/><path d="M14 3.5v4h4M9 12h6M9 15.5h6"/>',
+    "toggle": '<rect x="3" y="7.5" width="18" height="9" rx="4.5"/><circle cx="16" cy="12" r="2.6" fill="currentColor"/>',
+    "info": '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8v.4"/>',
+    "files": '<path d="M3.5 7.5a2 2 0 0 1 2-2H10l2 2.2h6.5a2 2 0 0 1 2 2V17.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',
+    "convert": '<path d="M7 3.5h7l4 4V13M7 3.5v17h4"/><path d="M13 18a4 4 0 0 1 6.5-3M19.5 12.5v2.5h-2.5M19 20a4 4 0 0 1-6.5 0" />',
+}
+
+
+def icon_svg(name: str, size: int = 22) -> str:
+    return (f'<svg viewBox="0 0 24 24" width="{size}" height="{size}" fill="none" stroke="currentColor" stroke-width="1.8" '
+            f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{_ICON[name]}</svg>')
+
+
+def card_title(name: str, title: str) -> None:
+    """A card heading: a round icon and the title."""
+    st.markdown(f'<div class="cardtitle"><span class="ci">{icon_svg(name, 20)}</span><span>{title}</span></div>', unsafe_allow_html=True)
+
+
+@functools.lru_cache(maxsize=None)
+def asset_uri(name: str) -> str:
+    """A picture of app/assets as a data URI (the pictures are small WebP files), or '' when it is missing."""
+    path = Path(__file__).with_name("assets") / name
+    try:
+        return "data:image/webp;base64," + base64.b64encode(path.read_bytes()).decode()
+    except OSError:
+        return ""
+
+
+_DECO_PICTURE = {"image": "icon_output.webp", "part": "icon_tokens.webp", "toggle": "icon_advanced.webp"}
+
+
+def card_deco(name: str) -> None:
+    """The picture in the corner of a card (decoration only); a faint icon when the picture file is missing."""
+    uri = asset_uri(_DECO_PICTURE.get(name, ""))
+    if uri:
+        st.markdown(f'<div class="deco pic"><img src="{uri}" alt=""></div>', unsafe_allow_html=True)
+    else:
+        st.markdown(f'<div class="deco">{icon_svg(name, 120)}</div>', unsafe_allow_html=True)
+
+
+def page_title(title: str, subtitle: str = "", tick: bool = False, icon: str = "", hero: str = "") -> None:
     sub = f"<p>{subtitle}</p>" if subtitle else ""
     if tick:      # a check mark in a round badge beside the title (Result page)
         mark = ('<span class="tick"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" '
                 'stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>')
         st.markdown(f'<div class="pagehead ok">{mark}<div><h1>{title}</h1>{sub}</div></div>', unsafe_allow_html=True)
+        return
+    if hero and asset_uri(hero):      # a large picture at the right end of the title row (Convert page)
+        st.markdown(f'<div class="pagehead herohead"><div><h1>{title}</h1>{sub}</div><img class="herofig" src="{asset_uri(hero)}" alt=""></div>',
+                    unsafe_allow_html=True)
+        return
+    if icon:      # a rounded icon tile beside the title (Convert page)
+        tile = f'<span class="tick tile">{icon_svg(icon, 34)}</span>'
+        st.markdown(f'<div class="pagehead ok">{tile}<div><h1>{title}</h1>{sub}</div></div>', unsafe_allow_html=True)
         return
     st.markdown(f'<div class="pagehead"><h1>{title}</h1>{sub}</div>', unsafe_allow_html=True)
 

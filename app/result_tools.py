@@ -220,28 +220,62 @@ _AUTOPLAY_JS = """<script>
 (function() {
   var P = window.parent, D = P.document, run = %(run)s, secs = %(secs)s;
   if (P.__apTimer) { P.clearInterval(P.__apTimer); P.__apTimer = null; }
-  var old = D.getElementById('ap-arrow'); if (old) old.remove();
+  var old = D.getElementById('ap-panel'); if (old) old.remove();
   if (!run) return;
   if (!D.getElementById('ap-style')) {
     var st = D.createElement('style'); st.id = 'ap-style';
-    st.textContent = '#ap-arrow{position:fixed;right:22px;top:50%%;transform:translateY(-50%%);z-index:99999;width:74px;padding:12px 6px;'
-      + 'border-radius:40px;background:linear-gradient(180deg,#2E694B,#1F4A35);color:#FFFBEE;text-align:center;'
-      + 'font:700 12px/1.2 system-ui,sans-serif;box-shadow:0 10px 26px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.3);}'
-      + '#ap-arrow .ar{display:block;font-size:34px;line-height:34px;animation:apdown 1.1s ease-in-out infinite;}'
-      + '#ap-arrow .ar2{animation-delay:.25s;opacity:.7;margin-top:-10px;}'
-      + '@keyframes apdown{0%%,100%%{transform:translateY(-6px);opacity:.35}50%%{transform:translateY(8px);opacity:1}}';
+    st.textContent = '#ap-panel{position:fixed;left:14px;top:50%%;transform:translateY(-50%%);z-index:99999;width:92px;padding:12px 8px 14px;'
+      + 'border-radius:26px;background:linear-gradient(180deg,#2E694B,#1F4A35);color:#FFFBEE;text-align:center;'
+      + 'font:700 13px/1.2 system-ui,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.3);}'
+      + '#ap-panel .lab{font-size:10px;letter-spacing:.14em;opacity:.85;margin-bottom:8px;}'
+      + '#ap-stop{width:100%%;border:1px solid rgba(255,255,255,.6);border-radius:999px;padding:9px 0;cursor:pointer;color:#fff;font:800 14px system-ui,sans-serif;'
+      + 'background:linear-gradient(180deg,#F7A99B 0%%,#D8584A 50%%,#C5473A 52%%,#D8584A 100%%);box-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 6px 14px rgba(0,0,0,.3);}'
+      + '#ap-stop:hover{filter:brightness(1.08);}'
+      + '#ap-track{position:relative;width:8px;height:150px;margin:0 auto;background:rgba(255,255,255,.22);border-radius:6px;}'
+      + '#ap-top{position:absolute;left:50%%;top:-9px;transform:translateX(-50%%);width:2px;height:10px;background:#F6D9BD;}'
+      + '#ap-fill{position:absolute;left:0;top:0;width:100%%;height:0;background:linear-gradient(180deg,#F6D9BD,#FFF6D6);border-radius:6px;transition:height .6s ease;}'
+      + '#ap-head{position:absolute;left:50%%;top:0;transform:translate(-50%%,-2px);font-size:30px;line-height:30px;color:#FFF6D6;transition:top .6s ease;'
+      + 'animation:apdown 1s ease-in-out infinite;text-shadow:0 2px 6px rgba(0,0,0,.4);}'
+      + '#ap-txt{margin-top:22px;font-size:15px;}'
+      + '@keyframes apdown{0%%,100%%{margin-top:-4px}50%%{margin-top:6px}}'
+      + '@media (max-width:900px){#ap-panel{width:70px;left:6px}}';
     D.head.appendChild(st);
   }
-  var badge = D.createElement('div'); badge.id = 'ap-arrow';
-  badge.innerHTML = '<span class="ar">&#8595;</span><span class="ar ar2">&#8595;</span><div id="ap-txt">Playing</div>';
-  D.body.appendChild(badge);
+  var panel = D.createElement('div'); panel.id = 'ap-panel';
+  panel.innerHTML = '<div class="lab">AUTO-PLAY</div><button id="ap-stop">&#9208; Stop</button>'
+    + '<div id="ap-track"><div id="ap-top"></div><div id="ap-fill"></div><div id="ap-head">&#8595;</div></div><div id="ap-txt">Playing</div>';
+  D.body.appendChild(panel);
+  function stopButton() { return D.querySelector('[class*="st-key-apstop_"] button'); }
+  function endPlay() {                       // let the page know, so its Stop button turns back into Play
+    P.clearInterval(P.__apTimer); P.__apTimer = null;
+    var b = D.getElementById('ap-panel'); if (b) b.remove();
+    var sb = stopButton(); if (sb) sb.click();
+  }
+  D.getElementById('ap-stop').onclick = function() { var sb = stopButton(); if (sb) sb.click(); else endPlay(); };
   function cards() { return Array.prototype.slice.call(D.querySelectorAll('.st-key-prevcards [data-testid="stExpander"] details')); }
-  function label(i, n) { var t = D.getElementById('ap-txt'); if (t) t.textContent = (i + 1) + ' / ' + n; }
+  function label(i, n) {
+    var t = D.getElementById('ap-txt'); if (t) t.textContent = (i + 1) + ' / ' + n;
+    var share = n > 1 ? i / (n - 1) : 1, h = 150 * share;
+    var f = D.getElementById('ap-fill'); if (f) f.style.height = h + 'px';
+    var hd = D.getElementById('ap-head'); if (hd) hd.style.top = h + 'px';
+  }
+  function scroller(el) {                    // the element that really scrolls (Streamlit's main area)
+    var n = el.parentElement;
+    while (n && n !== D.body) { var o = P.getComputedStyle(n).overflowY; if ((o === 'auto' || o === 'scroll') && n.scrollHeight > n.clientHeight) return n; n = n.parentElement; }
+    return D.scrollingElement || D.documentElement;
+  }
+  function place(el, smooth) {               // bring the top of this card to just under the page header
+    var sc = scroller(el), box = sc === D.scrollingElement || sc === D.documentElement ? {top: 0} : sc.getBoundingClientRect();
+    var y = sc.scrollTop + el.getBoundingClientRect().top - box.top - 78;
+    sc.scrollTo({top: Math.max(0, y), behavior: smooth ? 'smooth' : 'auto'});
+  }
   function show(i) {
     var all = cards();
     if (i >= all.length) { return false; }
     all.forEach(function(d, k) { if ((k === i) !== d.open) { var s = d.querySelector('summary'); if (s) s.click(); } });
-    var t = all[i]; setTimeout(function() { t.scrollIntoView({behavior: 'smooth', block: 'start'}); }, 150);
+    var t = all[i];                          // the cards above change height first; scroll after the layout settled, then correct once more
+    setTimeout(function() { place(t, true); }, 380);
+    setTimeout(function() { place(t, false); }, 1300);
     label(i, all.length);
     return true;
   }
@@ -250,13 +284,13 @@ _AUTOPLAY_JS = """<script>
   if (all.length && (cur >= all.length - 1 || !all[cur].open)) { cur = 0; show(0); } else { label(cur, all.length); }
   P.__apTimer = P.setInterval(function() {
     cur += 1;
-    if (!show(cur)) {
-      P.clearInterval(P.__apTimer); P.__apTimer = null;
-      var b = D.getElementById('ap-arrow'); if (b) b.remove();
-    }
+    if (!show(cur)) { endPlay(); }
   }, secs * 1000);
 })();
 </script>"""
+
+
+_SPEEDS = {"Very slow": 20, "Slow": 12, "Normal": 7, "Fast": 4, "Very fast": 2}
 
 
 def preview_cards(r: dict, md: str, key: str, assets: dict[str, bytes], show_orig: bool) -> bool:
@@ -292,9 +326,10 @@ def preview_cards(r: dict, md: str, key: str, assets: dict[str, bytes], show_ori
                 st.session_state[ak] = True
                 st.session_state[lk] = len(slides)          # every card must be on the page to be shown in turn
             c1.button(f"▶  Play {low_word}s", key=f"apgo_{key}", type="primary", use_container_width=True, on_click=start)
-        secs = c2.slider(f"Seconds on each {low_word} (move left for faster)", 1, 20, 5, key=f"apsecs_{key}")
-        c3.caption(f"Press Play: the {low_word}s open one after another and the page follows. Stop at any time; "
-                   "changing the speed while playing takes effect at once.")
+        speed = c2.select_slider(f"Speed: time on each {low_word}", options=list(_SPEEDS), value="Normal", key=f"apspeed_{key}")
+        secs = _SPEEDS[speed]
+        c3.caption(f"Press Play: the {low_word}s open one after another and the page follows each one from its top. "
+                   "Stop at any time; a speed change applies at once.")
     limit = st.session_state.get(lk, 12)
     shown = slides[:limit]
     pics = _page_pictures(pdf, [n for n, _, _ in shown], key) if pics_on else {}
