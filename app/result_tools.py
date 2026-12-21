@@ -216,15 +216,85 @@ def original_pdf(r: dict, key: str) -> bytes:
     return st.session_state[pk]
 
 
+_AUTOPLAY_JS = """<script>
+(function() {
+  var P = window.parent, D = P.document, run = %(run)s, secs = %(secs)s;
+  if (P.__apTimer) { P.clearInterval(P.__apTimer); P.__apTimer = null; }
+  var old = D.getElementById('ap-arrow'); if (old) old.remove();
+  if (!run) return;
+  if (!D.getElementById('ap-style')) {
+    var st = D.createElement('style'); st.id = 'ap-style';
+    st.textContent = '#ap-arrow{position:fixed;right:22px;top:50%%;transform:translateY(-50%%);z-index:99999;width:74px;padding:12px 6px;'
+      + 'border-radius:40px;background:linear-gradient(180deg,#2E694B,#1F4A35);color:#FFFBEE;text-align:center;'
+      + 'font:700 12px/1.2 system-ui,sans-serif;box-shadow:0 10px 26px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.3);}'
+      + '#ap-arrow .ar{display:block;font-size:34px;line-height:34px;animation:apdown 1.1s ease-in-out infinite;}'
+      + '#ap-arrow .ar2{animation-delay:.25s;opacity:.7;margin-top:-10px;}'
+      + '@keyframes apdown{0%%,100%%{transform:translateY(-6px);opacity:.35}50%%{transform:translateY(8px);opacity:1}}';
+    D.head.appendChild(st);
+  }
+  var badge = D.createElement('div'); badge.id = 'ap-arrow';
+  badge.innerHTML = '<span class="ar">&#8595;</span><span class="ar ar2">&#8595;</span><div id="ap-txt">Playing</div>';
+  D.body.appendChild(badge);
+  function cards() { return Array.prototype.slice.call(D.querySelectorAll('.st-key-prevcards [data-testid="stExpander"] details')); }
+  function label(i, n) { var t = D.getElementById('ap-txt'); if (t) t.textContent = (i + 1) + ' / ' + n; }
+  function show(i) {
+    var all = cards();
+    if (i >= all.length) { return false; }
+    all.forEach(function(d, k) { if ((k === i) !== d.open) { var s = d.querySelector('summary'); if (s) s.click(); } });
+    var t = all[i]; setTimeout(function() { t.scrollIntoView({behavior: 'smooth', block: 'start'}); }, 150);
+    label(i, all.length);
+    return true;
+  }
+  var all = cards(), cur = 0;
+  all.forEach(function(d, k) { if (d.open) cur = k; });
+  if (all.length && (cur >= all.length - 1 || !all[cur].open)) { cur = 0; show(0); } else { label(cur, all.length); }
+  P.__apTimer = P.setInterval(function() {
+    cur += 1;
+    if (!show(cur)) {
+      P.clearInterval(P.__apTimer); P.__apTimer = null;
+      var b = D.getElementById('ap-arrow'); if (b) b.remove();
+    }
+  }, secs * 1000);
+})();
+</script>"""
+
+
 def preview_cards(r: dict, md: str, key: str, assets: dict[str, bytes], show_orig: bool) -> bool:
-    """Slide-by-slide preview: a card per slide (rendered Markdown left, the original slide right).
-    Returns False when the file has no slides, so the caller shows the plain preview."""
+    """Page-by-page preview: a card per slide or page (rendered Markdown left, the original right) with a play button
+    that opens them one after another. Returns False when the file has no pages, so the caller shows the plain preview."""
+    name = r["filename"].lower()
     head, slides = preview.split_slides(md)
-    if not slides:
+    word, pdf = "Slide", b""
+    if slides:
+        if r.get("_orig") and name.endswith(".pptx"):
+            pdf = original_pdf(r, key)
+    elif r.get("_orig") and name.endswith((".pdf", ".docx")):
+        pdf = original_pdf(r, key)
+        units = comparison(r, key, pdf).units if (pdf or name.endswith(".pdf")) else []
+        if len(units) < 2:
+            return False
+        word, head = "Page", ""
+        slides = [(u.number or i, "", u.markdown.strip()) for i, u in enumerate(units, 1)]
+    else:
         return False
-    pdf = original_pdf(r, key) if (r.get("_orig") and r["filename"].lower().endswith(".pptx")) else b""
-    pics_on = bool(pdf) and st.toggle("Show the original slide beside the text", value=True, key=f"slidepics_{key}")
+    low_word = word.lower()
+    pics_on = bool(pdf) and st.toggle(f"Show the original {low_word} beside the text", value=True, key=f"slidepics_{key}")
     lk = f"prevlimit_{key}"
+    ak = f"autoplay_{key}"
+    playing = bool(st.session_state.get(ak))
+    with st.container(key="autoplay"):
+        c1, c2, c3 = st.columns([1.2, 2.2, 2.6], vertical_alignment="center")
+        if playing:
+            c1.button("⏸  Stop", key=f"apstop_{key}", use_container_width=True,
+                      on_click=lambda: st.session_state.__setitem__(ak, False))
+        else:
+            def start():
+                st.session_state[ak] = True
+                st.session_state[lk] = len(slides)          # every card must be on the page to be shown in turn
+            c1.button(f"▶  Play {low_word}s", key=f"apgo_{key}", type="primary", use_container_width=True, on_click=start)
+        secs = c2.slider(f"Seconds on each {low_word} (move left for faster)", 1, 20, 5, key=f"apsecs_{key}")
+        c3.caption(f"Press Play: the {low_word}s open one after another and the page follows. Stop at any time; "
+                   "changing the speed while playing takes effect at once.")
     limit = st.session_state.get(lk, 12)
     shown = slides[:limit]
     pics = _page_pictures(pdf, [n for n, _, _ in shown], key) if pics_on else {}
@@ -232,7 +302,7 @@ def preview_cards(r: dict, md: str, key: str, assets: dict[str, bytes], show_ori
         ui.render_markdown(head, assets, show_original=show_orig)
     with st.container(key="prevcards"):
         for idx, (n, title, body) in enumerate(shown):
-            with st.expander(f"Slide {n}: {title}" if title else f"Slide {n}", expanded=idx == 0):
+            with st.expander(f"{word} {n}: {title}" if title else f"{word} {n}", expanded=idx == 0):
                 if pics_on and pics.get(n):
                     left, right = st.columns(2, gap="medium")
                 else:
@@ -241,13 +311,29 @@ def preview_cards(r: dict, md: str, key: str, assets: dict[str, bytes], show_ori
                     if body:
                         ui.render_markdown(body, assets, show_original=show_orig)
                     else:
-                        st.caption("This slide has no text of its own.")
+                        st.caption(f"This {low_word} has no text of its own.")
                 if right is not None:
                     right.image(pics[n], use_container_width=True)
+    with st.container(key="apfx"):
+        components.html(_AUTOPLAY_JS % {"run": "true" if playing else "false", "secs": secs}, height=0)
     if len(slides) > limit:
-        st.button(f"Show the next {min(12, len(slides) - limit)} slides ({len(slides) - limit} more)", key=f"prevmore_{key}",
+        st.button(f"Show the next {min(12, len(slides) - limit)} {low_word}s ({len(slides) - limit} more)", key=f"prevmore_{key}",
                   use_container_width=True, on_click=lambda: st.session_state.__setitem__(lk, limit + 12))
     return True
+
+
+def comparison(r: dict, key: str, pdf: bytes):
+    """The word-by-word comparison of the Markdown with the original, made once per file and kept."""
+    rk = f"cmp_{key}"
+    if rk not in st.session_state:
+        data, name = r.get("_orig"), r["filename"]
+        pages = tuple(r["page_range"]) if r.get("page_range") else None
+        with st.spinner("Reading the original file again"):
+            if name.lower().endswith(".docx") and pdf:         # Word has no page numbers of its own: use the drawn pages
+                st.session_state[rk] = compare.compare(pdf, "original.pdf", r["markdown"], None)
+            else:
+                st.session_state[rk] = compare.compare(data, name, r["markdown"], pages)
+    return st.session_state[rk]
 
 
 def compare_view(r: dict, key: str) -> None:
@@ -258,15 +344,7 @@ def compare_view(r: dict, key: str) -> None:
         return
     low = name.lower()
     pdf = original_pdf(r, key)
-    rk = f"cmp_{key}"
-    if rk not in st.session_state:
-        pages = tuple(r["page_range"]) if r.get("page_range") else None
-        with st.spinner("Reading the original file again"):
-            if low.endswith(".docx") and pdf:             # Word has no page numbers of its own: use the drawn pages
-                st.session_state[rk] = compare.compare(pdf, "original.pdf", r["markdown"], None)
-            else:
-                st.session_state[rk] = compare.compare(data, name, r["markdown"], pages)
-    rep = st.session_state[rk]
+    rep = comparison(r, key, pdf)
     units = rep.units
     miss_total = rep.total - rep.found
     line = f"{rep.coverage * 100:.1f}% of the original's {rep.total:,} words are in the Markdown ({miss_total:,} not found)."

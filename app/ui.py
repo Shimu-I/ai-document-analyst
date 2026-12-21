@@ -95,6 +95,7 @@ p, li { line-height: 1.65; }
     box-shadow: 0 6px 18px var(--shadow); overflow: hidden; padding: 0 0 1rem !important; gap: .6rem !important; }
 [class*="st-key-sumpanel_"] > div, [class*="st-key-dlpanel_"] > div { padding: 0 1.2rem; }
 [class*="st-key-sumpanel_"] > div:first-child, [class*="st-key-dlpanel_"] > div:first-child { padding: 0; }
+[class*="st-key-sumpanel_"] > div:nth-child(2), [class*="st-key-dlpanel_"] > div:nth-child(2) { margin-top: 1rem; }
 .pagehead.ok { display: flex; align-items: center; gap: .9rem; }
 .pagehead .tick { width: 54px; height: 54px; border-radius: 50%; background: #1F4A35; color: #FFFBEE; display: flex; align-items: center;
     justify-content: center; flex: none; box-shadow: 0 6px 14px rgba(31,74,53,.3); }
@@ -103,6 +104,47 @@ p, li { line-height: 1.65; }
     border-radius: 0 18px 18px 18px; padding: 0 1.1rem 1rem !important; margin-top: 1.4rem; position: relative; box-shadow: 0 6px 18px var(--shadow); }
 .st-key-viewnav .sect { display: inline-block; background: var(--solid); color: var(--on-solid) !important; border: 0; border-radius: 14px 14px 0 0;
     padding: .55rem 1.1rem; margin: -2.2rem 0 .8rem -1.1rem; font-size: .82rem; letter-spacing: .09em; }
+/* file tabs of the Result page: a visible rail, each tab a name button with its own cross, the open tab raised */
+.tabrail-label { font-size: .78rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); margin: .4rem 0 .3rem; }
+.tabrail-label span { text-transform: none; letter-spacing: 0; font-weight: 500; margin-left: .5rem; }
+.st-key-filetabs { background: linear-gradient(180deg, rgba(31,74,53,.10), rgba(31,74,53,.04)); border: 1px solid var(--line); border-bottom: 3px solid var(--solid);
+    border-radius: 16px 16px 0 0; padding: .55rem .7rem 0 !important; margin-bottom: .8rem; }
+[class*="st-key-tabpair_"] [data-testid="stHorizontalBlock"] { gap: 0 !important; flex-wrap: nowrap !important; }
+[class*="st-key-tabpair_"] button { border-radius: 0 !important; box-shadow: none !important; translate: 0 0 !important; animation: none !important; min-height: 2.3rem; padding-top: .3rem !important; padding-bottom: .3rem !important; }
+[class*="st-key-tabpair_"] button p { font-size: .95rem !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+[class*="st-key-tabpair_"] [data-testid="stColumn"]:first-child button { border-radius: 12px 0 0 0 !important; justify-content: flex-start; }
+[class*="st-key-tabpair_"] [data-testid="stColumn"]:last-child button { border-radius: 0 12px 0 0 !important; border-left: 0 !important; padding: .55rem .3rem !important; }
+[class*="st-key-tabpair_off_"] button { background: rgba(255,251,238,.75) !important; border: 1px solid var(--line) !important; color: var(--muted) !important; }
+[class*="st-key-tabpair_off_"] button p { color: var(--muted) !important; }
+[class*="st-key-tabpair_on_"] button { background: var(--solid) !important; border: 1px solid var(--solid) !important; }
+[class*="st-key-tabpair_on_"] button p { color: var(--on-solid) !important; font-weight: 700 !important; }
+[class*="st-key-tabpair_"] [data-testid="stColumn"]:last-child button:hover { background: #B5483A !important; border-color: #B5483A !important; }
+[class*="st-key-tabpair_"] [data-testid="stColumn"]:last-child button:hover p { color: #fff !important; }
+/* radio pills: hide the round dot in any Streamlit version */
+.st-key-viewnav [data-testid="stRadio"] label > div:not(:has(p)), .st-key-tourtask [data-testid="stRadio"] label > div:not(:has(p)) { display: none !important; }
+/* page auto-play bar: a clearly visible panel with a big glossy Play button */
+.st-key-autoplay { background: linear-gradient(135deg, #1F4A35 0%, #2E694B 100%); border: 0; border-radius: 20px; padding: 1rem 1.3rem !important;
+    margin: .6rem 0 1rem; box-shadow: 0 12px 28px rgba(31,74,53,.35); position: relative; }
+.st-key-autoplay::before { content: "AUTO-PLAY"; position: absolute; top: -.7rem; left: 1.2rem; background: #F6D9BD; color: #1F4A35; font-size: .72rem;
+    font-weight: 800; letter-spacing: .12em; padding: .22rem .7rem; border-radius: 999px; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+.st-key-autoplay label p, .st-key-autoplay [data-testid="stWidgetLabel"] p { color: #FFFBEE !important; font-weight: 600; }
+.st-key-autoplay [data-testid="stCaptionContainer"], .st-key-autoplay [data-testid="stCaptionContainer"] p { color: rgba(255,251,238,.82) !important; }
+.st-key-autoplay [data-testid="stSliderThumbValue"], .st-key-autoplay [data-testid="stTickBarMin"], .st-key-autoplay [data-testid="stTickBarMax"] { color: #FFFBEE !important; }
+[class*="st-key-apgo_"] button, [class*="st-key-apstop_"] button { position: relative; overflow: hidden; min-height: 3.6rem; border-radius: 999px !important;
+    font-size: 1.15rem; border: 1px solid rgba(255,255,255,.55) !important; }
+[class*="st-key-apgo_"] button { background: linear-gradient(180deg, #FFF6D6 0%, #F6D9BD 48%, #E9B987 52%, #F3CFA3 100%) !important;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,.9), inset 0 -3px 6px rgba(150,90,30,.25), 0 8px 18px rgba(0,0,0,.3) !important;
+    animation: vr-ring 2.2s ease-out infinite; }
+[class*="st-key-apgo_"] button p { color: #1F4A35 !important; font-weight: 800 !important; font-size: 1.2rem !important; }
+[class*="st-key-apstop_"] button { background: linear-gradient(180deg, #F7A99B 0%, #D8584A 50%, #C5473A 52%, #D8584A 100%) !important;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,.6), 0 8px 18px rgba(0,0,0,.3) !important; }
+[class*="st-key-apstop_"] button p { color: #fff !important; font-weight: 800 !important; font-size: 1.2rem !important; }
+[class*="st-key-apgo_"] button::before, [class*="st-key-apstop_"] button::before { content: ""; position: absolute; left: 6%; right: 6%; top: 5%; height: 42%;
+    border-radius: 999px; background: linear-gradient(180deg, rgba(255,255,255,.75), rgba(255,255,255,0)); pointer-events: none; }
+[class*="st-key-apgo_"] button::after { content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 35%; pointer-events: none;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,.7), transparent); transform: skewX(-20deg); animation: vr-shine 2.6s ease-in-out infinite; }
+[class*="st-key-apgo_"] button:hover { scale: 1.03; }
+@media (prefers-reduced-motion: reduce) { [class*="st-key-apgo_"] button, [class*="st-key-apgo_"] button::after { animation: none !important; } }
 /* slide cards on the Preview: accent edge, serif title, open and close with the arrow */
 .st-key-prevcards [data-testid="stExpander"] details { background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--rose);
     border-radius: 16px; box-shadow: 0 4px 14px var(--shadow); margin-bottom: .55rem; }
@@ -110,7 +152,7 @@ p, li { line-height: 1.65; }
 .st-key-prevcards [data-testid="stExpander"] summary p { font-family: var(--serif); font-size: 1.2rem; font-weight: 700; color: var(--concrete); }
 .st-key-prevcards [data-testid="stExpander"] details[open] > summary { background: linear-gradient(90deg, rgba(157,184,139,.35), rgba(157,184,139,0)); border-radius: 12px 12px 0 0; }
 .st-key-prevcards [data-testid="stImage"] img { border-radius: 12px; border: 1px solid var(--line); box-shadow: 0 6px 16px var(--shadow); }
-.st-key-fx, .st-key-cmpfx { height: 0 !important; margin: 0 !important; overflow: hidden; position: absolute; }
+.st-key-fx, .st-key-cmpfx, .st-key-apfx { height: 0 !important; margin: 0 !important; overflow: hidden; position: absolute; }
 [data-testid="stFileUploaderDropzone"] { border-radius: 10px; background: var(--drop); border: 1.5px dashed var(--steel); }
 [data-testid="stTabs"] button p { font-size: .98rem; }
 /* no fading of the old page while the next one loads (Streamlit dims stale elements, which looks like a flicker) */

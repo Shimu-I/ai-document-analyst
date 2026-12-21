@@ -18,6 +18,3 @@ apply_update_v*.sh
 ai-document-analyst_v*.zip
 .update_log
 .update_backup_*/
-
-
-design-references/

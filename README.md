@@ -27,7 +27,8 @@ This project converts the file locally instead. A converter chosen by file type 
 ## Key Features
 
 - **Modern, animated interface:** cream, sage and deep-green look with a floating top bar, an animated hero (floating file icons, tilted window that follows the mouse), background art on every page, button-style navigation and a Dim mode.
-- **Slide cards in the preview:** a PowerPoint file previews as one card per slide, rendered Markdown beside the original slide.
+- **Auto-play:** in the preview of a slide deck, PDF or Word file, a button opens the slides or pages one by one and scrolls along, with a speed slider and a stop button.
+- **Page cards in the preview:** a deck, PDF or Word file previews as one card per slide or page, rendered Markdown beside the original.
 - **Markdown as text or preview:** in the side-by-side check the left side switches between the marked text and the rendered Markdown.
 - **Tabs and a page viewer:** converted files open as browser-style tabs; the side-by-side check scrolls through every page like a PDF viewer, Markdown left and the original page right.
 - **New logo:** a deep-green tile with a document and the Markdown mark, used in the top bar, the Home footer and as the browser tab icon.
@@ -52,15 +53,22 @@ This project converts the file locally instead. A converter chosen by file type 
 
 A converter chosen by file type returns a shared `ConvertedDocument`. `src/analyze/` classifies and summarises it. `src/service.py` serves the web app, CLI and API identically, and `src/slides.py` feeds the desktop window. Detailed diagram: [docs/assets/01_architecture.png](docs/assets/01_architecture.png) and [docs/04](docs/04_system_architecture.md).
 
-| Component | Technologies |
-| --------- | ------------ |
+### Tech stack
+
+| Layer | Technologies |
+| ----- | ------------ |
 | Language | Python 3.11+ |
-| Parsing | pdfplumber, python-docx, openpyxl, python-pptx, BeautifulSoup, PyYAML |
-| OCR | Tesseract (pytesseract), Pillow |
-| Interfaces | Streamlit, Tkinter, argparse, FastAPI |
+| Document parsing | pdfplumber and pdfminer.six (PDF words, fonts, tables), pypdfium2 (page pictures), python-docx, openpyxl, python-pptx, BeautifulSoup, PyYAML |
+| OCR | Tesseract through pytesseract, Pillow (English and Bengali) |
+| Web app | Streamlit (multi-page), with custom HTML, CSS and small JavaScript snippets for the animated design |
+| Desktop window | Tkinter |
+| API and CLI | FastAPI with uvicorn, argparse |
 | Optional AI summary | Ollama or any OpenAI-compatible endpoint, Anthropic API |
-| Storage | SQLite (conversion history; no document text stored in it) |
-| Tooling | pytest / unittest, GitHub Actions, Docker |
+| Storage | SQLite (conversion history), plain files for saved results |
+| Slide and page pictures | LibreOffice (optional, converts Word and PowerPoint to PDF) |
+| Testing and CI | pytest and unittest, GitHub Actions, Docker |
+
+### Structure
 
 ```text
 ai-document-analyst/

@@ -57,5 +57,8 @@ Each update script (`apply_update_vNN.sh`) contains **everything** from the orig
 | v51 | Result page subtitle reworded; the Download panel always offers `.md`, `.md` without pictures, `.md` + images (when there are pictures), plain text `.txt` and a summary-only `.md` |
 | v52 | README Home pictures redrawn with the new logo; `scripts/make_home_shots.py` fixed (it broke when the logo module was added) |
 | v53 | Root README rewritten in the order Home pictures, Summary, Features, Project Design, Problems solved, Results against markitdown, Setup, Usage, Failure cases, Limitations, Future work, Links; the old top picture (`preview.png`) and `scripts/make_preview.py` removed |
+| v54 | Preview: *Play slides* button opens the slides one after another and scrolls to each, with a seconds-per-slide slider and Stop (nothing moves until the button is pressed). Result tabs: a visible tab rail, each tab with its own ✕, the open tab raised; round dots on the section buttons hidden in every Streamlit version |
+| v55 | Page cards and the *Play* button also for PDF and Word files (they were only for PowerPoint); the tab rail is compact (tabs no longer stretch); Summary and Download panels no longer touch their title bars |
+| v56 | Result subtitle shows *<file> extracted successfully*; *Open file* moved out of the tab strip; the Play bar is a green panel with a glossy, pulsing Play button and a red Stop; while playing, a floating arrow with the slide count shows on the side; README has a Tech stack section |
 
 Versions v1 to v6 were delivered as separate files earlier; this list was written afterwards from the project history.
